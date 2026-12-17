@@ -18,7 +18,7 @@
             or stored by any program in this repository.
 ============================================================================*/
 
-%global kprx_root kprx_src kprx_datadir kprx_resultdir kprx_inc_n;
+%global kprx_root kprx_src kprx_datadir kprx_resultdir kprx_inc_n kprx_gen_outlib;
 
 %if %length(&kprx_root) = 0 %then %do; %let kprx_root = %sysget(HOME)/kp_rx_demo; %end;
 %let kprx_datadir   = &kprx_root/data;
@@ -65,3 +65,6 @@ libname kprx "&kprx_datadir";
   %put NOTE: KPRX: including &kprx_src/&file;
   %include &fr;
 %mend kprx_include;
+
+/* Note: an included file runs while %kprx_include is still active, so any
+   macro variable it must share with later code is declared %global first. */

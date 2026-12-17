@@ -11,7 +11,7 @@
             Macro variable KPRX_DATA_STATUS = PASS or FAIL
 ============================================================================*/
 
-%global kprx_data_status;
+%global kprx_data_status kprx_gen_outlib vd_cmp_runs vd_cmp_kprx;
 %let kprx_data_status = FAIL;
 
 /*--- 1. Determinism: two fresh runs into WORK, compared with each other and KPRX */
