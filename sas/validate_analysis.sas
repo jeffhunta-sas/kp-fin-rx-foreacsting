@@ -141,7 +141,7 @@ datalines;
 6|X|NON_DECOMPOSABLE|ZERO_ACTUAL_QTY|-1000|.|.|.
 6|Y|DECOMPOSED||10|0|0|10
 7|X|NON_DECOMPOSABLE|UNIT_INCONSISTENT|100|.|.|.
-8|X|NON_DECOMPOSABLE|RECORD_EXCEPTION|-1000|.|.|.
+8|X|NON_DECOMPOSABLE|RECORD_EXCEPTION|.|.|.|.
 9|X|DECOMPOSED||-300|-133.333333333|-66.666666667|-100
 10|X|DECOMPOSED||500|1333.333333333|-833.333333333|0
 10|Y|DECOMPOSED||-500|0|0|-500
@@ -223,7 +223,7 @@ data work._va_r_cat(keep=test_group test_id description expected observed abs_di
   array ob{4} delta volume_effect mix_effect price_effect;
   array nm{4} $8 _temporary_ ('delta' 'volume' 'mix' 'price');
   do i = 1 to 4;
-    if i = 1 and ex{i} = . then continue;      /* delta not checked for duplicate-key case */
+    if i = 1 and ex{i} = . then continue;      /* delta unknown (missing price) or not defined (duplicate keys) */
     test_id = cats(base, nm{i});
     expected = ifc(ex{i} = ., 'missing', put(ex{i}, best16.));
     observed = ifc(ob{i} = ., 'missing', put(ob{i}, best16.));
@@ -263,6 +263,7 @@ run;
 data work._va_r_tie(keep=test_group test_id description expected observed abs_diff result);
   length test_group $24 test_id $40 description $80 expected observed $40 result $4;
   set work.ct12_ndc end=eof;
+  length obs_order $200;
   retain obs_order '';
   obs_order = catx(',', obs_order, cats(ndc, ':', rank_delta, ':', tie_with_previous));
   if eof then do;

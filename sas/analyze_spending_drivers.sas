@@ -35,8 +35,8 @@
             EXIT_NO_ACTUAL      / ZERO_QTY_ACTUAL   : p1_i := p0_i
             These put the product's change into volume/mix, not price.
   Non-decomposable (category excluded from PVM totals, dollars disclosed):
-            negative quantity or spend, missing quantity, missing spend with
-            positive quantity, spend with zero quantity, unit mismatch,
+            negative quantity or spend, missing quantity, missing spend
+            (its difference is then unknown and the run FAILS), spend with zero quantity, unit mismatch,
             more than one unit in a category, category Q0 = 0 or Q1 = 0,
             duplicate drug keys.
   Notes   : Arithmetic attribution only. The components depend on the
@@ -95,11 +95,11 @@
     if (inb and missing(q0)) or (ina and missing(q1)) then do;
       nondecomposable = 1; reason_code = 'MISSING_QUANTITY';
     end;
+    else if missing(spend0) or missing(spend1) then do;
+      nondecomposable = 1; reason_code = 'MISSING_PRICE';
+    end;
     else if q0 < 0 or q1 < 0 or spend0 < 0 or spend1 < 0 then do;
       nondecomposable = 1; reason_code = 'NEGATIVE_VALUE';
-    end;
-    else if (q0 > 0 and missing(spend0)) or (q1 > 0 and missing(spend1)) then do;
-      nondecomposable = 1; reason_code = 'MISSING_PRICE';
     end;
     else if (q0 = 0 and coalesce(spend0, 0) ne 0) or (q1 = 0 and coalesce(spend1, 0) ne 0) then do;
       nondecomposable = 1; reason_code = 'SPEND_WITHOUT_QUANTITY';
@@ -124,7 +124,7 @@
         reason_code = 'ZERO_QTY_BOTH';
       end;
     end;
-    delta = sum(spend1, 0) - sum(spend0, 0);
+    delta = spend1 - spend0;            /* missing when either spend is unknown */
   run;
 
   /*--- 3. Category totals and decomposability */
