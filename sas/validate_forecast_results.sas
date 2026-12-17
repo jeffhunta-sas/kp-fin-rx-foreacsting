@@ -93,6 +93,7 @@ proc sql;
          r.mape_roll format=8.3, r.mae_roll format=dollar14.0, r.bias_roll format=dollar14.0,
          r.d_mape_vs_a2_roll format=8.3, r.d_mape_vs_a_roll format=8.3,
          r.n_origins, r.n_origins_better_than_a2, r.n_origins_better_than_a,
+         coalesce(w.n_runs_with_warnings, 0) as n_runs_with_warnings,
          'Comparable: same origins, 12-month horizon, holdout actuals and origin-time input projections'
            as comparability length=100
   from work._vf_all(where=(origin_index = &kprx_s3_primary)) as p
@@ -103,6 +104,10 @@ proc sql;
                sum(mape < a_mape) as n_origins_better_than_a
         from work._vf_all group by config, variant) as r
        on p.config = r.config and p.variant = r.variant
+       left join
+       (select config, variant, sum(status = 'WARNING') as n_runs_with_warnings
+        from kprx.s3_model_log group by config, variant) as w
+       on p.config = w.config and p.variant = w.variant
   order by case p.config when 'A' then 0 when 'A2' then 1 else 2 end, p.config, p.variant;
 quit;
 
@@ -151,9 +156,9 @@ proc sql;
   from (select config, variant, origin_index, count(*) as n, min(horizon) as minh, max(horizon) as maxh
         from kprx.s3_errors group by config, variant, origin_index)
   union all
-  select 'all_arimax_runs_ok',
-         'Every ARIMAX run identified and forecast without error (else listed as a limitation)',
-         '0', put(sum(status ne 'OK'), best12. -l)
+  select 'all_arimax_runs_produced_forecasts',
+         'Every ARIMAX run identified a model and forecast (status OK or WARNING, not FAILED)',
+         '0', put(sum(status not in ('OK', 'WARNING')), best12. -l)
   from kprx.s3_model_log
   union all
   select 'arimax_trained_on_origin_months_only',

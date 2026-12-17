@@ -43,7 +43,7 @@ H|members share_lob_medicare share_lob_medicaid share_lob_exchange share_age_0_1
 run;
 
 %macro _s3a_one(config, variant, inputs, o);
-  %local req j rc_d rc_e sel retained n_train;
+  %local req j rc_d rc_e rc_cc sel retained n_train;
   %if &variant = FORCED %then %let req = YES;
   %else %let req = MAYBE;
 
@@ -51,6 +51,7 @@ run;
     delete _s3a_dg _s3a_f _s3a_pe _s3a_mr;
   quit;
 
+  %let syscc = 0;     /* reset so warnings from this run can be attributed to it */
   proc hpfdiagnose data=kprx.s3_model_input(where=(origin_index = &o and month_index <= &o))
                    outest=work._s3a_dg modelrepository=work._s3a_mr criterion=mape;
     id month interval=month;
@@ -72,6 +73,7 @@ run;
     %if %length(&inputs) > 0 %then %do; controllable &inputs; %end;
   run;
   %let rc_e = &syserr;
+  %let rc_cc = &syscc;   /* 4 = a warning, e.g. estimates may not have converged */
 
   %let sel = ;
   %let retained = ;
@@ -114,9 +116,11 @@ run;
   data work._s3a_l;
     length config $3 variant $8 inputs retained_inputs $200 selected_model $32 status $8;
     config = "&config"; variant = "&variant"; origin_index = &o; inputs = "&inputs";
-    syserr_diagnose = &rc_d; syserr_engine = &rc_e;
+    syserr_diagnose = &rc_d; syserr_engine = &rc_e; syscc_run = &rc_cc;
     selected_model = "&sel"; retained_inputs = "&retained"; n_train_months = &n_train;
-    status = ifc(&rc_d <= 4 and &rc_e <= 4 and "&sel" ne '', 'OK', 'FAILED');
+    if &rc_d <= 4 and &rc_e <= 4 and "&sel" ne '' then status = ifc(&rc_cc = 0, 'OK', 'WARNING');
+    else status = 'FAILED';
+    label status = 'OK; WARNING = forecast produced but SAS issued a warning (see log); FAILED';
   run;
   proc append base=work._s3a_log data=work._s3a_l force; run;
 %mend _s3a_one;
