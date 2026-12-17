@@ -28,7 +28,7 @@
     select "&config" as config length=3, "&variant" as variant length=8, &origin as origin_index,
            h.month format=yymmd7., h.month_index - &origin as horizon,
            v.&pred_var as forecast format=dollar18.2, h.actual_spend as actual format=dollar18.2,
-           calculated forecast - h.actual_spend as error format=dollar18.2,
+           v.&pred_var - h.actual_spend as error format=dollar18.2,
            abs(calculated error) as abs_error format=dollar18.2,
            100 * calculated abs_error / h.actual_spend as ape format=8.4,
            "&table" as source_table length=64
