@@ -44,6 +44,7 @@ run;
 
 %macro _s3a_one(config, variant, inputs, o);
   %local req j rc_d rc_e rc_cc sel retained n_train;
+  %global _s3a_nwarn;
   %if &variant = FORCED %then %let req = YES;
   %else %let req = MAYBE;
 
@@ -51,7 +52,9 @@ run;
     delete _s3a_dg _s3a_f _s3a_pe _s3a_mr;
   quit;
 
-  %let syscc = 0;     /* reset so warnings from this run can be attributed to it */
+  /* Capture this run's log so any WARNING can be attributed to it */
+  filename _s3alog temp;
+  proc printto log=_s3alog new; run;
   proc hpfdiagnose data=kprx.s3_model_input(where=(origin_index = &o and month_index <= &o))
                    outest=work._s3a_dg modelrepository=work._s3a_mr criterion=mape;
     id month interval=month;
@@ -73,7 +76,19 @@ run;
     %if %length(&inputs) > 0 %then %do; controllable &inputs; %end;
   run;
   %let rc_e = &syserr;
-  %let rc_cc = &syscc;   /* 4 = a warning, e.g. estimates may not have converged */
+  proc printto; run;
+  %let _s3a_nwarn = 0;
+  data _null_;
+    infile _s3alog end=eof;
+    input;
+    if index(_infile_, 'WARNING:') = 1 or index(_infile_, 'ERROR:') = 1 then do;
+      n + 1;
+      putlog _infile_ " [config=&config variant=&variant origin=&o]";
+    end;
+    if eof then call symputx('_s3a_nwarn', n);
+  run;
+  filename _s3alog clear;
+  %let rc_cc = &_s3a_nwarn;   /* number of WARNING/ERROR lines in this run's log */
 
   %let sel = ;
   %let retained = ;
@@ -116,7 +131,7 @@ run;
   data work._s3a_l;
     length config $3 variant $8 inputs retained_inputs $200 selected_model $32 status $8;
     config = "&config"; variant = "&variant"; origin_index = &o; inputs = "&inputs";
-    syserr_diagnose = &rc_d; syserr_engine = &rc_e; syscc_run = &rc_cc;
+    syserr_diagnose = &rc_d; syserr_engine = &rc_e; n_log_warnings = &rc_cc;
     selected_model = "&sel"; retained_inputs = "&retained"; n_train_months = &n_train;
     if &rc_d <= 4 and &rc_e <= 4 and "&sel" ne '' then status = ifc(&rc_cc = 0, 'OK', 'WARNING');
     else status = 'FAILED';
