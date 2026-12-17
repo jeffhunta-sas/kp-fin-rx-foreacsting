@@ -22,7 +22,7 @@
 %macro kprx_calc_variances(month=, comparator=budget, inlib=kprx, outlib=kprx,
                            out=var, tol=0.005);
   %global kprx_var_status;
-  %local mdt n_comp n_act;
+  %local mdt n_comp n_act n_miss;
   %let kprx_var_status = FAIL;
 
   /* Parameter guard: month must be YYYY-MM, comparator a plain word */
@@ -41,6 +41,9 @@
       where month = &mdt and scenario = "&comparator";
     select count(*) into :n_act trimmed from &inlib..rx_drug_month
       where month = &mdt and scenario = 'actual';
+    select count(*) into :n_miss trimmed from &inlib..rx_drug_month
+      where month = &mdt and scenario in ("&comparator", 'actual')
+        and (missing(spend) or missing(quantity));
   quit;
   %if &n_comp = 0 or &n_act = 0 %then %do;
     %put ERROR: KPRX: no rows for month &month (comparator rows=&n_comp, actual rows=&n_act).;
@@ -113,11 +116,14 @@
     end;
     tolerance = &tol;
     check_name = 'category_comparator_sum_equals_total';
-    abs_difference = abs(s_c - t_c); result = ifc(abs_difference <= tolerance, 'PASS', 'FAIL'); output;
+    abs_difference = abs(s_c - t_c); result = ifc(n(abs_difference) and abs_difference <= tolerance, 'PASS', 'FAIL'); output;
     check_name = 'category_actual_sum_equals_total';
-    abs_difference = abs(s_a - t_a); result = ifc(abs_difference <= tolerance, 'PASS', 'FAIL'); output;
+    abs_difference = abs(s_a - t_a); result = ifc(n(abs_difference) and abs_difference <= tolerance, 'PASS', 'FAIL'); output;
     check_name = 'category_variance_sum_equals_total';
-    abs_difference = abs(s_v - t_v); result = ifc(abs_difference <= tolerance, 'PASS', 'FAIL'); output;
+    abs_difference = abs(s_v - t_v); result = ifc(n(abs_difference) and abs_difference <= tolerance, 'PASS', 'FAIL'); output;
+    check_name = 'no_missing_spend_or_quantity';
+    abs_difference = &n_miss; tolerance = 0;
+    result = ifc(abs_difference = 0, 'PASS', 'FAIL'); output;
     stop;
   run;
 

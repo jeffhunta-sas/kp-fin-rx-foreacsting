@@ -270,7 +270,7 @@
     create table work._pv_chk2 as
     select max(abs(recon_diff)) as max_cat_diff,
            abs(sum(case when pvm_status = 'DECOMPOSED' then (q1_total - q0_total) * avg_price_comparator else 0 end)
-               - sum(volume_effect)) as volume_identity_diff
+               - coalesce(sum(volume_effect), 0)) as volume_identity_diff
     from &outlib..&out._category;
   quit;
 
@@ -284,22 +284,22 @@
     tolerance = &tol;
     check_name = 'drug_volume_mix_price_sum_to_drug_delta';
     abs_difference = coalesce(max_drug_diff, 0);
-    result = ifc(abs_difference <= tolerance, 'PASS', 'FAIL'); output;
+    result = ifc(n(abs_difference) and abs_difference <= tolerance, 'PASS', 'FAIL'); output;
     check_name = 'category_components_sum_to_category_delta';
     abs_difference = coalesce(max_cat_diff, 0);
-    result = ifc(abs_difference <= tolerance, 'PASS', 'FAIL'); output;
+    result = ifc(n(abs_difference) and abs_difference <= tolerance, 'PASS', 'FAIL'); output;
     check_name = 'category_volume_equals_(Q1-Q0)*P0';
     abs_difference = volume_identity_diff;
-    result = ifc(abs_difference <= tolerance, 'PASS', 'FAIL'); output;
+    result = ifc(n(abs_difference) and abs_difference <= tolerance, 'PASS', 'FAIL'); output;
     check_name = 'report_components_sum_to_decomposed_delta';
     abs_difference = abs(sum(volume_effect, mix_effect, price_effect, 0) - decomposed_delta);
-    result = ifc(abs_difference <= tolerance, 'PASS', 'FAIL'); output;
+    result = ifc(n(abs_difference) and abs_difference <= tolerance, 'PASS', 'FAIL'); output;
     check_name = 'decomposed_plus_excluded_equals_total_delta';
     abs_difference = abs(decomposed_delta + non_decomposed_delta - total_delta);
-    result = ifc(abs_difference <= tolerance, 'PASS', 'FAIL'); output;
+    result = ifc(n(abs_difference) and abs_difference <= tolerance, 'PASS', 'FAIL'); output;
     check_name = 'total_delta_equals_actual_minus_comparator';
     abs_difference = abs(total_delta - (actual_spend - comparator_spend));
-    result = ifc(abs_difference <= tolerance, 'PASS', 'FAIL'); output;
+    result = ifc(n(abs_difference) and abs_difference <= tolerance, 'PASS', 'FAIL'); output;
     check_name = 'no_observable_price_replaced_by_convention';
     abs_difference = n_assigned_but_observable; tolerance = 0;
     result = ifc(abs_difference = 0, 'PASS', 'FAIL'); output;
