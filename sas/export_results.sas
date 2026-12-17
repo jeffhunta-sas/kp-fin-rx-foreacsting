@@ -22,12 +22,22 @@ options linesize=256 nocenter;
   run;
   proc export data=work._kx outfile="&kprx_resultdir/&tbl..csv" dbms=csv replace; run;
   title "FILE: &tbl..csv";
+  /* Echo: every CSV line is written as 200-character chunks; the first
+     chunk starts with '>' and continuation chunks with '+', so a parser
+     can rebuild lines longer than the listing line size exactly. */
   data _null_;
-    infile "&kprx_resultdir/&tbl..csv" lrecl=32767;
-    input;
+    infile "&kprx_resultdir/&tbl..csv" lrecl=32767 length=len;
+    input line $varying32767. len;
     file print notitles;
+    length chunk $200;
     if _n_ = 1 then put "===== BEGIN &tbl..csv =====";
-    put _infile_;
+    do pos = 1 to max(len, 1) by 200;
+      clen = min(200, len - pos + 1);
+      if clen < 1 then do; chunk = ''; clen = 0; end;
+      else chunk = substr(line, pos, clen);
+      if pos = 1 then put '>' chunk $varying200. clen;
+      else put '+' chunk $varying200. clen;
+    end;
   run;
   title;
 %mend _kx_export;
