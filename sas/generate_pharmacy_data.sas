@@ -139,7 +139,7 @@ data &kprx_gen_outlib..rx_drug_master;
         unit  = 'Dispensing unit: 30-day-equivalent fill';
   keep category_id category_code category gpi10 gpi14 ndc product_no drug_label
        unit base_qty base_price price_incr util_growth season_amp launch_ym
-       exit_ym zero_ym event;
+       exit_ym zero_ym event beta_age65 beta_medicaid;
 run;
 
 /*----------------------------------------------------------------------------
