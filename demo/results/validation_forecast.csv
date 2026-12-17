@@ -1,0 +1,10 @@
+result,test_id,expected,observed
+PASS,projections_use_only_origin_data,0,0
+PASS,model_input_future_rows_are_projections,0,0
+PASS,model_input_history_rows_match_source,0,0
+PASS,all_model_origin_runs_present,64,64
+PASS,every_run_has_12_aligned_months,0,0
+PASS,all_arimax_runs_produced_forecasts,0,0
+PASS,arimax_trained_on_origin_months_only,0,0
+PASS,mape_valid_actuals_positive,0,0
+PASS,metrics_two_paths_agree,<= 1e-6,8.881784E-16

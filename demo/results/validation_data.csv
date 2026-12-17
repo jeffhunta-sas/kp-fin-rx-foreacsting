@@ -1,0 +1,18 @@
+test_id,expected,observed,result
+determinism_rx_drug_month,ACD6E9170A9785016A4E62C3A5E90A2A,ACD6E9170A9785016A4E62C3A5E90A2A ACD6E9170A9785016A4E62C3A5E90A2A,PASS
+determinism_proc_compare,0 0,0 0,PASS
+determinism_rx_member_month,8E999824B184E16CAA526B921744F731,8E999824B184E16CAA526B921744F731 8E999824B184E16CAA526B921744F731,PASS
+determinism_rx_monthly_history,FD36DE03742282B33149CE153A03D7A4,FD36DE03742282B33149CE153A03D7A4 FD36DE03742282B33149CE153A03D7A4,PASS
+unique_scenario_month_ndc,0,0,PASS
+actual_month_range,60 2021-12 2026-11,60 2021-12 2026-11,PASS
+budget_month_range,12 2026-01 2026-12,12 2026-01 2026-12,PASS
+no_missing_or_negative,0,0,PASS
+spend_equals_quantity_x_price,0,0,PASS
+zero_quantity_rows_consistent,0,0,PASS
+one_unit_per_category,0,0,PASS
+synthetic_identifiers,0,0,PASS
+ndc_in_drug_master,0,0,PASS
+budget_uses_only_dec2025_products,0,0,PASS
+member_shares_sum_to_one,0,0,PASS
+history_60_months,60 0,60 0,PASS
+scene1_scene3_actual_reconciliation,60 PASS,60 PASS,PASS

@@ -1,0 +1,61 @@
+config,variant,retained_inputs,selected_model,status,origin_index,n_log_warnings,n_train_months
+A2,NONE,,diag0,OK,36,0,36
+A2,NONE,,diag0,OK,40,0,40
+A2,NONE,,diag0,OK,44,0,44
+A2,NONE,,diag0,OK,48,0,48
+B,FORCED,members,diag0,OK,36,0,36
+B,SELECT,members,diag0,OK,36,0,36
+B,FORCED,members,diag0,OK,40,0,40
+B,SELECT,,diag0,OK,40,0,40
+B,FORCED,members,diag0,OK,44,0,44
+B,SELECT,,diag0,OK,44,0,44
+B,FORCED,members,diag0,OK,48,0,48
+B,SELECT,,diag0,OK,48,0,48
+C,FORCED,share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,OK,36,0,36
+C,SELECT,,diag0,OK,36,0,36
+C,FORCED,share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,OK,40,0,40
+C,SELECT,,diag0,OK,40,0,40
+C,FORCED,share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,OK,44,0,44
+C,SELECT,,diag0,OK,44,0,44
+C,FORCED,share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,OK,48,0,48
+C,SELECT,,diag0,OK,48,0,48
+D,FORCED,share_age_0_17 share_age_45_64 share_age_65p,diag0,OK,36,0,36
+D,SELECT,,diag0,OK,36,0,36
+D,FORCED,share_age_0_17 share_age_45_64 share_age_65p,diag0,OK,40,0,40
+D,SELECT,share_age_65p,diag0,OK,40,0,40
+D,FORCED,share_age_0_17 share_age_45_64 share_age_65p,diag0,OK,44,0,44
+D,SELECT,,diag0,OK,44,0,44
+D,FORCED,share_age_0_17 share_age_45_64 share_age_65p,diag0,OK,48,0,48
+D,SELECT,,diag0,OK,48,0,48
+E,FORCED,share_female,diag0,OK,36,0,36
+E,SELECT,share_female,diag0,OK,36,0,36
+E,FORCED,share_female,diag0,OK,40,0,40
+E,SELECT,,diag0,OK,40,0,40
+E,FORCED,share_female,diag0,OK,44,0,44
+E,SELECT,,diag0,OK,44,0,44
+E,FORCED,share_female,diag0,OK,48,0,48
+E,SELECT,,diag0,OK,48,0,48
+F,FORCED,members share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,OK,36,0,36
+F,SELECT,members,diag0,OK,36,0,36
+F,FORCED,members share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,OK,40,0,40
+F,SELECT,,diag0,OK,40,0,40
+F,FORCED,members share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,OK,44,0,44
+F,SELECT,,diag0,OK,44,0,44
+F,FORCED,members share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,WARNING,48,2,48
+F,SELECT,,diag0,OK,48,0,48
+G,FORCED,share_age_0_17 share_age_45_64 share_age_65p share_female,diag0,OK,36,0,36
+G,SELECT,share_female,diag0,OK,36,0,36
+G,FORCED,share_age_0_17 share_age_45_64 share_age_65p share_female,diag0,OK,40,0,40
+G,SELECT,share_age_65p,diag0,OK,40,0,40
+G,FORCED,share_age_0_17 share_age_45_64 share_age_65p share_female,diag0,OK,44,0,44
+G,SELECT,,diag0,OK,44,0,44
+G,FORCED,share_age_0_17 share_age_45_64 share_age_65p share_female,diag0,OK,48,0,48
+G,SELECT,,diag0,OK,48,0,48
+H,FORCED,members share_age_0_17 share_age_45_64 share_age_65p share_female share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,OK,36,0,36
+H,SELECT,members share_female,diag0,OK,36,0,36
+H,FORCED,members share_age_0_17 share_age_45_64 share_age_65p share_female share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,WARNING,40,2,40
+H,SELECT,share_age_65p,diag0,OK,40,0,40
+H,FORCED,members share_age_0_17 share_age_45_64 share_age_65p share_female share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,OK,44,0,44
+H,SELECT,,diag0,OK,44,0,44
+H,FORCED,members share_age_0_17 share_age_45_64 share_age_65p share_female share_lob_exchange share_lob_medicaid share_lob_medicare,diag0,OK,48,0,48
+H,SELECT,,diag0,OK,48,0,48

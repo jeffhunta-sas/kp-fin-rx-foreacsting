@@ -1,0 +1,15 @@
+test_id,expected,observed,result
+gates_all_runs,PASS PASS PASS,PASS PASS PASS,PASS
+original_category_columns_unchanged,SYSINFO 0 (identical),SYSINFO 0,PASS
+total_variance_unchanged,SYSINFO 0 (identical),SYSINFO 0,PASS
+pvm_category_unchanged,SYSINFO 0 (identical),SYSINFO 0,PASS
+pvm_drug_unchanged,SYSINFO 0 (identical),SYSINFO 0,PASS
+pvm_total_unchanged,SYSINFO 0 (identical),SYSINFO 0,PASS
+contributors_unchanged,SYSINFO 0 (identical),SYSINFO 0,PASS
+rollback_category_identical,SYSINFO 0 (identical),SYSINFO 0,PASS
+rollback_pvm_identical,SYSINFO 0 (identical),SYSINFO 0,PASS
+pct_matches_independent_calc,<= 1e-9,0,PASS
+pct_sum_to_100,100,100,PASS
+rollback_removes_new_column,0,0,PASS
+fixture_known_shares,X=150 Y=-50 PASS,X=150 Y=-50 PASS,PASS
+fixture_zero_total,"0 defined, 2 flagged, PASS","0 defined, 2 flagged, PASS",PASS
