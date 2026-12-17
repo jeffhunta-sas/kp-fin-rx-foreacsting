@@ -25,7 +25,7 @@
 
 %global kprx_gen_outlib kprx_seed kprx_version kprx_hist_start kprx_n_months
         kprx_budget_year;
-%if %length(&kprx_gen_outlib) = 0 %then %let kprx_gen_outlib = kprx;
+%if %length(&kprx_gen_outlib) = 0 %then %do; %let kprx_gen_outlib = kprx; %end;
 %let kprx_version     = KPRX-SYN-1.0.0;
 %let kprx_seed        = 20261217;
 %let kprx_hist_start  = 01DEC2021;   /* first history month                */

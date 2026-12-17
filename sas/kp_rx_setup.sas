@@ -20,10 +20,10 @@
 
 %global kprx_root kprx_src kprx_datadir kprx_resultdir kprx_inc_n;
 
-%if %length(&kprx_root) = 0 %then %let kprx_root = %sysget(HOME)/kp_rx_demo;
+%if %length(&kprx_root) = 0 %then %do; %let kprx_root = %sysget(HOME)/kp_rx_demo; %end;
 %let kprx_datadir   = &kprx_root/data;
 %let kprx_resultdir = &kprx_root/results;
-%if %length(&kprx_inc_n) = 0 %then %let kprx_inc_n = 0;
+%if %length(&kprx_inc_n) = 0 %then %do; %let kprx_inc_n = 0; %end;
 
 /* Create the storage folders if they do not exist yet */
 data _null_;
