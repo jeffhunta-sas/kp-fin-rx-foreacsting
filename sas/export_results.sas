@@ -19,6 +19,7 @@ options linesize=256 nocenter;
       %if %length(&keep) > 0 %then (keep=&keep);
       ;
     %if %length(&where) > 0 %then where &where;;
+    format _numeric_ best16.;     /* raw values, no dollar or comma formatting */
   run;
   proc export data=work._kx outfile="&kprx_resultdir/&tbl..csv" dbms=csv replace; run;
   title "FILE: &tbl..csv";
@@ -26,6 +27,7 @@ options linesize=256 nocenter;
      chunk starts with '>' and continuation chunks with '+', so a parser
      can rebuild lines longer than the listing line size exactly. */
   data _null_;
+    length line $32767;
     infile "&kprx_resultdir/&tbl..csv" lrecl=32767 length=len;
     input line $varying32767. len;
     file print notitles;
