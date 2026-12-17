@@ -69,12 +69,13 @@
     else output work._pv_a;
     drop scenario month;
   run;
-  proc sort data=work._pv_b nodupkey dupout=work._pv_dup_b; by category_code gpi14 ndc; run;
-  proc sort data=work._pv_a nodupkey dupout=work._pv_dup_a; by category_code gpi14 ndc; run;
   proc sql noprint;
-    select (select count(*) from work._pv_dup_b) + (select count(*) from work._pv_dup_a)
+    select (select count(*) - count(distinct catx('|', category_code, gpi14, ndc)) from work._pv_b)
+         + (select count(*) - count(distinct catx('|', category_code, gpi14, ndc)) from work._pv_a)
       into :n_dup trimmed from sashelp.class(obs=1);
   quit;
+  proc sort data=work._pv_b; by category_code gpi14 ndc; run;
+  proc sort data=work._pv_a; by category_code gpi14 ndc; run;
 
   /*--- 2. Drug-level pairing, price observation flags and conventions */
   data work._pv_drug;

@@ -37,7 +37,7 @@
 
 %macro kprx_run_investigation(month=2026-11, comparator=budget, category=AUTO,
                               top_n=10, step=ALL, tol=0.005);
-  %global kprx_inv_status kprx_inv_category;
+  %global kprx_inv_status kprx_inv_category kprx_var_status kprx_pvm_status kprx_contrib_status;
   %local mdt run_ts selcat;
   %let kprx_inv_status = FAIL;
   %let step = %upcase(&step);
