@@ -30,7 +30,7 @@
     %put ERROR: KPRX: month must be YYYY-MM. Received: &month;
     %return;
   %end;
-  %if %sysfunc(prxmatch(/^[a-z_]{1,16}$/, &comparator)) = 0 %then %do;
+  %if %sysfunc(prxmatch(/^[a-z_]+$/, &comparator)) = 0 %then %do;
     %put ERROR: KPRX: comparator must be a lowercase word. Received: &comparator;
     %return;
   %end;

@@ -43,13 +43,13 @@
   %let kprx_contrib_status = FAIL;
 
   %if %length(&category) > 0 %then %do;
-    %if %sysfunc(prxmatch(/^[A-Z0-9_]{1,5}$/, &category)) = 0 %then %do;
+    %if %sysfunc(prxmatch(/^[A-Z0-9_]+$/, &category)) = 0 %then %do;
       %put ERROR: KPRX: category must be a category code such as GLP1. Received: &category;
       %return;
     %end;
     %let catwhere = where category_code = "&category";
   %end;
-  %if %sysfunc(prxmatch(/^\d{1,2}$/, &top_n)) = 0 %then %do;
+  %if %sysfunc(prxmatch(/^[1-9]\d?$/, &top_n)) = 0 %then %do;
     %put ERROR: KPRX: top_n must be a whole number from 1 to 99. Received: &top_n;
     %return;
   %end;

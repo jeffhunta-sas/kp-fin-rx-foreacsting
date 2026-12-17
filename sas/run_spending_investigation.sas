@@ -53,7 +53,7 @@
   %if %sysfunc(prxmatch(/^(ALL|VARIANCE|PVM)$/, &step)) = 0 %then %do;
     %put ERROR: KPRX: step must be ALL, VARIANCE or PVM. Received: &step; %return;
   %end;
-  %if %sysfunc(prxmatch(/^\d{1,2}$/, &top_n)) = 0 %then %do;
+  %if %sysfunc(prxmatch(/^[1-9]\d?$/, &top_n)) = 0 %then %do;
     %put ERROR: KPRX: top_n must be a whole number from 1 to 99. Received: &top_n; %return;
   %end;
   %let mdt = %sysfunc(inputn(&month.-01, yymmdd10.));
