@@ -29,7 +29,7 @@ proc compare base=kprx.rx_drug_month compare=work.rx_drug_month noprint; run;
 %let vd_cmp_kprx = &sysinfo;
 
 data work._vd_r1(keep=test_id description expected observed result);
-  length test_id $48 description $90 expected observed $64 result $4;
+  length test_id $48 description $90 expected observed $80 result $4;
   merge work._vd_digest_run1(rename=(md5_digest=d1 n_rows=n1 sum_check=s1))
         work._vd_digest_run2(rename=(md5_digest=d2 n_rows=n2 sum_check=s2))
         kprx.rx_gen_digest(rename=(md5_digest=d3 n_rows=n3 sum_check=s3));
