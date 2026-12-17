@@ -1,0 +1,79 @@
+# KP Pharmacy Finance Demo: Runbook
+
+**Demo:** January 6, 2027. Scene 1 is 15 minutes, Scene 2 is 10 and Scene 3 is 8. Prepared content must end by minute 60.
+**Master plan:** `KP_RX_IMPLEMENTATION_PLAN.md`. Test evidence: `KP_RX_TEST_RESULTS.md`.
+
+Status key: ✅ tested by Claude Code on Dec 17 · 🔲 to be done or rehearsed by Jeff · ⚠ known limitation
+
+---
+
+## 1. One-time setup (Jeff)
+
+| # | Step | Status |
+|---|---|---|
+| 1.1 | Review and approve the finance assumptions (`KP_RX_DATA_DICTIONARY.md` §4), the PVM conventions and the exception wording. | 🔲 |
+| 1.2 | Review the pull request for branch `claude/kp-rx-build` and merge it. | 🔲 |
+| 1.3 | In SAS Studio: pull the Viya clone `@repos/kp-fin-rx-foreacsting` so `sas/`, `demo/` and `visual-forecasting/` appear there. Check the coordinator's blob ID against `demo/approved/APPROVED_SCENE1_MANIFEST.md`. | 🔲 |
+| 1.4 | Data already exists in `~/kp_rx_demo/data`. To rebuild everything (about 1 minute), run `sas/run_full_build.sas` and confirm the result is **overall PASS**. | ✅ (last run Dec 17, PASS) |
+| 1.5 | Configure the SAS MCP Server in VS Code for GitHub Copilot Agent Mode, using the same server your Claude Code connection uses. Keep the URL and any token in your VS Code user settings, **not in this repo**. | 🔲 |
+| 1.6 | Check VS Code's tool-approval behaviour: Copilot must show the `execute_sas_code` input and wait. Leave auto-approve off. | 🔲 |
+| 1.7 | Verify Viya Copilot in SAS Studio: explain code, suggest an edit, insert an edit. Record what works. | 🔲 |
+| 1.8 | Build and run the Visual Forecasting project (`visual-forecasting/VF_SETUP_GUIDE.md`), score it, and take screenshots. | 🔲 |
+
+## 2. Scene 1: GitHub Copilot + SAS MCP (15 minutes)
+
+**Before the session:** open VS Code on the repo, start a new Copilot Agent chat, and confirm the SAS MCP tools are listed. Run step 1 once as a warm-up, so the SAS compute session is started.
+
+| Min | Action | Expected evidence | Fallback point |
+|---|---|---|---|
+| 0-2 | Say the data is synthetic and the comparator is a **synthetic drug-level budget**. | — | — |
+| 2-5 | Prompt 1 (`demo/prompts/scene1_github_copilot_prompts.md`). **Read the SAS code**, approve it. | +$944,333.80 (+2.08%); GLP1 rank 1; gate PASS | A: no MCP tools |
+| 5-9 | Prompt 2: PVM. Approve. | GLP1 V +$2.98M, M −$0.04M, P +$0.48M; 3 exceptions with **assigned** prices | B: call fails or slow |
+| 9-13 | Prompt 3: GLP-1 drill-down. Optional prompt 4 (exploratory query). | Agent A pen +$2.33M; Agent E entrant +$0.42M (mix) | B |
+| 13-15 | Prompt 5: summary. Show the checks table and the gate. | 17 checks PASS | — |
+
+**Fallback A: Copilot cannot use SAS MCP.** Say "switching to our backup client". In Claude Code, ask it to send the same `demo/approved/` files with `execute_sas_code`. This path was tested end to end on Dec 17.
+**Fallback B: SAS is unavailable or slow.** Open `demo/results/` (`var_category.csv`, `pvm_category.csv`, `pvm_exceptions.csv`, `contrib_ndc.csv`, `inv_checks.csv`) and say: **"These are saved outputs from the tested run on December 17, not a live run."**
+
+## 3. Scene 2: SAS Viya Copilot (10 minutes)
+
+| Min | Action | Expected | Fallback |
+|---|---|---|---|
+| 0-1 | Open `sas/run_spending_investigation.sas` from the Viya clone. Point out the commit and manifest. | same blob ID as the manifest | — |
+| 1-4 | Viya Copilot Prompt 1, explain (`demo/prompts/scene2_viya_copilot_prompts.md`). Correct any wrong statement. | mentions fixed order, conventions, gate | C |
+| 4-7 | Open `calculate_variances.sas`. Prompt 2, enhancement. **Review** the change. Save it as `calculate_variances_copilot.sas`. | additions only; divides by total variance; zero-total branch | D |
+| 7-9 | Run `validate_scene2_enhancement.sas` with `kprx_s2_patch` set to the new file. | 14 / 14 PASS; GLP1 361.78% | D |
+| 9-10 | Show that the original file is unchanged (Git status) and the rollback test passed. | — | — |
+
+**Fallback C: explanation fails.** Walk through the header comment and the method block of `analyze_spending_drivers.sas` yourself.
+**Fallback D: Copilot cannot edit.** Open `demo/scene2/calculate_variances_with_pct.sas` and say: **"This change was prepared manually and tested; Viya Copilot did not write it."** Run the same test. It passed 14 / 14 from a server folder on Dec 17.
+
+## 4. Scene 3: Visual Forecasting (8 minutes, pre-executed only)
+
+Follow `visual-forecasting/VF_SETUP_GUIDE.md` §6. Do not run pipelines live.
+
+**What the code reference run found (synthetic):**
+- ESM had the lowest average error across 4 origins (2.45% MAPE).
+- No input set improved accuracy consistently.
+- On the single Nov 2025 origin, F (members + LOB) looked best at 2.23%, but its estimates may not have converged.
+- Female share "helped" there too, although the generator gives gender no effect at all. Use this to show why one holdout and a selected input are weak evidence.
+
+**Fallback E: the VF project is not ready.** Show `demo/results/s3_comparison.csv` and say: **"This is a SAS code reference run of the same design, not the Visual Forecasting project."**
+
+## 5. Decision points on the day
+
+| If… | Then… |
+|---|---|
+| The gate says FAIL in Scene 1 | Narrate the failed checks; that is the safeguard working. Do not explain the numbers. |
+| Copilot paraphrases the SAS code before sending | Reject the call and re-prompt "send the file contents exactly". |
+| Scene 1 runs past 15 minutes | Skip optional prompt 4. |
+| Scene 2 runs long | Skip the rollback talk; the test output already shows it. |
+| Any number on screen differs from the expected values here | Stop and check `inv_checks` / the gate. The data may have been rebuilt from a different commit. |
+
+## 6. What not to claim
+
+- That Copilot, GitHub or Viya, authored the price-volume-mix method. It was written and tested in advance.
+- That nothing leaves SAS. Results and logs are returned to the AI client.
+- That any predictor causes spending or would help KP's real forecasts.
+- That Viya Copilot or VF steps worked, unless you saw them work in rehearsal.
+- That assigned prices are observed prices.
