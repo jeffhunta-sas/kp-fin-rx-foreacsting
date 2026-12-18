@@ -52,8 +52,10 @@ This shows that Copilot can write new SAS code, not only run approved programs. 
 
 ```
 Write SAS code that charts GLP-1 budget versus actual spending by month for 2026, and adds up the year-to-date difference.
-Show me the code and wait for my approval before running it. Then tell me when the gap started to grow, and confirm that November matches what the approved program reported.
+Show me the code and wait for my approval before running it. Then tell me when the gap started to grow, and confirm that November matches what the approved program reported. Save the results page into my live_results folder and open it.
 ```
+
+One prompt covers the code, the answer and the chart. "My live_results folder" means `demo/live_results/`.
 
 **What to check before approving:** short, readable code: a monthly sum, a running total, one chart, one table and a November comparison. The tested reference version is `demo/approved/rx_glp1_monthly_trend_reference.sas`. Copilot's code will differ in detail; the numbers must not.
 
@@ -63,17 +65,13 @@ Show me the code and wait for my approval before running it. Then tell me when t
 
 ### Show the chart
 
-The chart in the SAS results link appears as a **black box** in a browser: the Viya file server blocks the styling the chart needs (diagnosed Dec 18, 2026). A downloaded copy displays correctly. After the code runs:
+The chart in the SAS results link appears as a **black box** in a browser: the Viya file server blocks the styling the chart needs (diagnosed Dec 18, 2026). A downloaded copy displays correctly, which is why the prompt ends with "Save the results page into my live_results folder and open it."
 
-```
-Save the results page from that run into demo/live_results and open it.
-```
+**Expected:** after the run, Copilot calls the SAS MCP tool `download_file` with the `html_results_file_id` from the run, saves the page as `demo/live_results/glp1_monthly_trend.html`, and opens it (VS Code Simple Browser, or the default browser via the terminal; approve the command). The chart and table display normally. `demo/live_results/` is Git-ignored, so these files are never committed.
 
-**Expected:** Copilot calls the SAS MCP tool `download_file` with the `html_results_file_id` from the run, saves the page as `demo/live_results/glp1_monthly_trend.html`, and opens it (VS Code Simple Browser, or the default browser via the terminal; approve the command). The chart and table display normally. `demo/live_results/` is Git-ignored, so these files are never committed.
+**If Copilot skips the save step:** say "Save the results page from that run into my live_results folder and open it." **If it cannot save or open it:** open `demo/live_results/` in the VS Code Explorer and double-click the file, or skip the chart and use the table and Copilot's summary.
 
-**If Copilot cannot save or open it:** open `demo/live_results/` in the VS Code Explorer and double-click the file, or skip the chart and use the table and Copilot's summary.
-
-**Status:** the code, the November check and the download-and-open step were tested with Claude Code on Dec 18, 2026. **Not yet tested with GitHub Copilot.**
+**Status:** this exact prompt, including the save-and-open step, was run end to end with Claude Code on Dec 18, 2026 (November MATCH; chart displayed from `demo/live_results/glp1_monthly_trend.html`). **Not yet tested with GitHub Copilot.**
 
 The previous optional prompt (a category summary checked against `KPRX.VAR_CATEGORY`) is kept as a backup in `demo/approved/rx_category_summary_reference.sas`.
 

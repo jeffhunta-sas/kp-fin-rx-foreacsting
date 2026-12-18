@@ -38,7 +38,7 @@ You may write **simple, readable** SAS when the user asks a new question, for ex
 
 ## Showing charts
 
-Charts in the SAS results link appear as a black box in a browser, because the Viya file server blocks their styling. When the user asks to save or open the results page:
+Charts in the SAS results link appear as a black box in a browser, because the Viya file server blocks their styling. When the user asks to save or open the results page ("my live_results folder" means `demo/live_results/`):
 
 1. Call the SAS MCP tool `download_file` with the `html_results_file_id` returned by the `execute_sas_code` run.
 2. Save the returned HTML, unchanged, to `demo/live_results/<short_name>.html` (this folder is Git-ignored). Never save results anywhere else in the repository.
