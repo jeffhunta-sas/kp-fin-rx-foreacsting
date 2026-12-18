@@ -1,6 +1,6 @@
 # Scene 1 Prompts: GitHub Copilot (VS Code Agent Mode) + SAS MCP Server
 
-**Status:** The SAS calls behind these prompts were tested through the SAS MCP Server with **Claude Code** as the client (see `KP_RX_TEST_RESULTS.md` Â§4). **They have not been tested with GitHub Copilot.** Rehearse them in VS Code before January 6 (`KP_RX_DEMO_RUNBOOK.md` Â§2).
+**Status:** The SAS calls behind these prompts were tested through the SAS MCP Server with **Claude Code** as the client (see `KP_RX_TEST_RESULTS.md` §4). **They have not been tested with GitHub Copilot.** Rehearse them in VS Code before January 6 (`KP_RX_DEMO_RUNBOOK.md` §2).
 
 **How the calls work:** GitHub Copilot calls the MCP tool `execute_sas_code` and sends the text of one file from `demo/approved/`, about 10 lines. That file tells SAS to load the approved investigation program **saved in the Viya project folder** and run one step. Before running, SAS confirms the program matches the approved, tested version; the output title says `(CONFIRMED)`. Copilot does not write the price-volume-mix code.
 
@@ -29,7 +29,7 @@ Explain the method (fixed order: volume, then mix, then price), show the three e
 show the SAS reconciliation checks, and list the PVM exceptions. Do not assign any unexplained amount to mix.
 ```
 
-**Expected:** GLP1 volume +$2,976,946.14, mix âˆ’$41,088.16, price +$480,581.30, summing to +$3,416,439.29. Report total: volume +$1,092,791.97, mix âˆ’$543,014.60, price +$394,556.43. Three exceptions with **assigned (not observed)** prices: the GLP-1 Agent E entrant, the Oncology Agent C exit and the Oncology Agent D zero quantity. All checks PASS.
+**Expected:** GLP1 volume +$2,976,946.14, mix −$41,088.16, price +$480,581.30, summing to +$3,416,439.29. Report total: volume +$1,092,791.97, mix −$543,014.60, price +$394,556.43. Three exceptions with **assigned (not observed)** prices: the GLP-1 Agent E entrant, the Oncology Agent C exit and the Oncology Agent D zero quantity. All checks PASS.
 
 ## Prompt 3: drug drill-down (about 4 minutes)
 
@@ -64,7 +64,7 @@ Summarise what SAS calculated, what the checks prove, and what they do not prove
 
 | Symptom | Action |
 |---|---|
-| Copilot does not see the SAS MCP tools | Switch to the Claude Code fallback (runbook Â§4) or show the saved output in `demo/results/`, labelled as prepared. |
+| Copilot does not see the SAS MCP tools | Switch to the Claude Code fallback (runbook §4) or show the saved output in `demo/results/`, labelled as prepared. |
 | Copilot rewrites or summarises the SAS before sending it | Reject the call. Re-prompt: "send the file contents exactly, unchanged". |
 | Gate shows FAIL | Narrate the failed checks. **Do not explain the numbers.** (This is the designed behaviour.) |
 | Call is slow (more than 60 seconds) | Run `scene1_step3_contributors.sas` once. It prints all three steps. |

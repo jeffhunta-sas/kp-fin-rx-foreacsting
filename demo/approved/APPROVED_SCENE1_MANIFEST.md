@@ -41,12 +41,12 @@ These were computed in SAS from Git commit `eb34ce907e1ff89a226e8dd68798a495db31
 
 | Step | File | Status |
 |---|---|---|
-| 1 | `scene1_step1_variance.sas` | 🔲 run from the Viya clone after Jeff pulls |
-| 2 | `scene1_step2_pvm.sas` | 🔲 same |
-| 3 | `scene1_step3_contributors.sas` | 🔲 same |
+| 1 | `scene1_step1_variance.sas` | ✅ run from the Viya clone Dec 18: CONFIRMED, gate PASS |
+| 2 | `scene1_step2_pvm.sas` | ✅ same |
+| 3 | `scene1_step3_contributors.sas` | ✅ same (17/17 checks) |
 | optional | `scene1_optional_category_summary.sas` | ✅ reads the data tables directly; tested Dec 17 |
 
-The same programs, loaded from a server folder, passed in the version-check test and in the Scene 2 folder test. The exact `@repos` path cannot be tested until the new files are pulled there. Claude Code does not touch that folder.
+Claude Code only reads the Viya `@repos` folder through SAS; it never edits it or runs Git there.
 
 Known-good outputs are in `demo/results/` (`var_*.csv`, `pvm_*.csv`, `contrib_ndc.csv`, `inv_checks.csv`).
 
