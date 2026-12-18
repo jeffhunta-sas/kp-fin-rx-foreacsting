@@ -4,7 +4,7 @@
 **Tester:** Claude Code, running SAS through the SAS MCP Server connection that Claude Code uses (server name `jehunt-06`)
 **Environment:** SAS Viya 4, `SYSVLONG=V.04.00M0P070626`, Linux compute server. Licensed: SAS/ETS, SAS High-Performance Forecasting, SAS Visual Forecasting procedures.
 **Code version tested:** branch `claude/kp-rx-build`. Tests were first run at commit `156ccd0`. The final full build, after the approved-version check was added, ran at commit `98c8a6fbf036abbf2c1b7c8ab3f06e9b8d697a34`. Every test ran by `%include`-ing the files from that commit's GitHub raw URL, so the code that ran is the committed code. All numbers below are identical at both commits.
-**Data version:** `KPRX-SYN-1.0.0` (synthetic). Sections 1-8 describe 1.0.0. Generator 1.1.0 (two GLP-1 NDC packages) was tested on December 18, 2026 in a WORK library only: see section 10.
+**Data version:** `KPRX-SYN-1.0.0` (synthetic) for sections 1-8. On December 18, 2026 the data moved to `KPRX-SYN-1.1.1` (two GLP-1 NDC packages added) and the full build was re-run: see section 10. Scene 3 results are byte-identical to 1.0.0; Scene 1 differs only as section 10 lists.
 
 > **Reading this file:** "Verified" means SAS actually executed it here and the check passed. "Prepared, not tested" means the asset exists but nobody has run it in the target tool yet. Nothing in the second group should be described as working.
 
@@ -256,11 +256,16 @@ No MCP tool creates or runs a Visual Forecasting project, and this build did not
 7. Demo tables live in Jeff's SAS home folder (`~/kp_rx_demo/data`), not in Git. Rebuild with `sas/run_full_build.sas` (about 1 minute).
 8. The version check is a guard against forgetting to pull and against accidental edits. It is not tamper-proof: someone could edit a program and the approved list together, but that edit would be visible in Git.
 
-## 10. Generator 1.1.0: extra GLP-1 NDC packages (tested in WORK, December 18, 2026)
+## 10. Generator 1.1.1: extra GLP-1 NDC packages (December 18, 2026)
 
-**What changed:** `generate_pharmacy_data.sas` version `KPRX-SYN-1.1.0` splits the Agent A pen and Agent B pen rows into a single-pen NDC and a 3-pen carton NDC (same GPI-14, same price per fill), so the GLP-1 drill-down shows NDCs inside a GPI-14. No approved Scene 1 program changed, so `approved_versions.txt` is unchanged.
+**What changed:** `generate_pharmacy_data.sas` splits the Agent A pen and Agent B pen rows into a single-pen NDC and a 3-pen carton NDC (same GPI-14, same price per fill), so the GLP-1 drill-down shows NDCs inside a GPI-14. No approved Scene 1 program changed, so `approved_versions.txt` is unchanged.
 
-**How it was tested:** the edited generator was sent as code text through `execute_sas_code` (section header comments trimmed, logic identical) into the WORK library, with the stored 1.0.0 tables in KPRX opened read-only for comparison. The approved Scene 1 investigation then ran from the Viya clone with `inlib=work outlib=work`. KPRX was not changed. Log: no ERROR or WARNING lines. One "missing values were generated" note comes from unchanged 1.0.0 code (`ifn` evaluates both branches).
+- **1.1.0** (commit `1197b74`) summed the Scene 3 target from the split rows.
+- **1.1.1** (commit `d32ec6f`) sums it from the rows before the split, in 1.0.0 row order. See "Finding" below for why.
+
+### 10.1 Package split checks (1.1.0 code, run in WORK against the stored 1.0.0 tables, KPRX read-only)
+
+The split logic is the same in 1.1.0 and 1.1.1. The generator was sent as code text (section header comments trimmed, logic identical). Log: no ERROR or WARNING lines. One "missing values were generated" note comes from unchanged 1.0.0 code (`ifn` evaluates both branches).
 
 | Test | Expected | Observed | Result |
 |---|---|---|---|
@@ -270,7 +275,7 @@ No MCP tool creates or runs a Visual Forecasting project, and this build did not
 | Every parent row split into exactly 2 packages | 0 failures | 0 | PASS |
 | Package quantities add to the 1.0.0 parent quantity | 0 failures | 0 | PASS |
 | Package spend adds to the 1.0.0 parent spend (within $0.005) | 0 failures | 0 | PASS |
-| Scene 3 history spend and members identical to 1.0.0 | 0 failures, 60 months | 0, 60 | PASS |
+| Scene 3 history spend and members equal 1.0.0 (within $0.005) | 0 failures, 60 months | 0, 60 | PASS |
 | Unique scenario × month × NDC | 0 | 0 | PASS |
 | No missing or negative quantity or spend | 0 | 0 | PASS |
 | Spend = quantity × unit price (within $0.005) | 0 | 0 | PASS |
@@ -281,7 +286,31 @@ No MCP tool creates or runs a Visual Forecasting project, and this build did not
 | RX_DRUG_MONTH rows | 2,267 | 2,267 | PASS |
 | GLP-1 GPI-14s with 2 NDCs | 2 | 2 | PASS |
 
-**Approved Scene 1 investigation on 1.1.0 data:** CONFIRMED, gate PASS, 17/17 checks. Total, category variance, category volume and price, report total and the 3 PVM exceptions are identical to 1.0.0. Two figures move by one cent from rounding when the price per fill is split across packages: GLP1 mix −$41,088.15 (was −$41,088.16) and Agent A GPI-14 price +$47,615.11 (was +$47,615.12).
+### 10.2 Finding: Scene 3 input selection is fragile
+
+A full build on 1.1.0 (from the Viya clone) passed every stage, but Scene 3 changed. With the split rows, each monthly target equals 1.0.0 to the cent but differs at the floating-point level (largest gap $1.5e-8), because more rows are added. That alone flipped HPFDIAGNOSE's automatic selection at origin 48: SELECT variants C, F and H kept `share_lob_exchange` (MAPE 1.925%) instead of no input (2.618%). The ESM benchmark still had the lowest 4-origin average.
+
+**Fix (1.1.1):** sum the target from the pre-split rows. Tested in WORK with both generators fetched from pinned commits: PROC COMPARE of the 60-month history, 1.0.0 vs 1.1.1, criterion 0: all values exactly equal; the target's bits differ in 0 of 60 months.
+
+**What it means for the demo:** the selection result at origin 48 sits on a knife edge. Any change to the history, however small, can change which inputs SELECT keeps, and VF may select differently from this code run. This supports the Scene 3 message that a selected input is weak evidence; do not present a selection result as stable.
+
+### 10.3 Full build on 1.1.1 (pinned commit `d32ec6f`, run from the GitHub raw URL)
+
+| Stage | Result |
+|---|---|
+| `validate_demo_data` (incl. rerun determinism) | 17 / 17 PASS |
+| `validate_analysis` | 152 / 152 PASS |
+| `validate_version_check` | PASS (CONFIRMED) |
+| Scene 1 investigation gate | PASS, 17 / 17 |
+| `validate_scene2_enhancement` | 14 / 14 PASS |
+| `validate_forecast_results` | 9 / 9 PASS |
+| Overall | **PASS**, SYSCC = 0 |
+
+The log has the 5 expected ERROR lines from deliberate failure tests and the same 2 ARIMAX convergence warnings (F forced origin 48, H forced origin 40).
+
+**Compared with the 1.0.0 exports in Git:** `s3_comparison.csv`, `s3_metrics.csv`, `s3_model_log.csv`, `s3_predictor_profile.csv` and `validation_forecast.csv` are byte-identical. `validation_data.csv` differs only in the RX_DRUG_MONTH digest. Scene 1 files differ only by the new NDC rows, values in the last floating-point digits, and the two one-cent display changes below.
+
+**Scene 1 on 1.1.1 data:** CONFIRMED, gate PASS, 17/17 checks. Total, category variance, category volume and price, report total and the 3 PVM exceptions are unchanged. Two figures move by one cent from rounding when the price per fill is split across packages: GLP1 mix −$41,088.15 (was −$41,088.16) and Agent A GPI-14 price +$47,615.11 (was +$47,615.12).
 
 | NDC | Drug | $ change | Volume | Mix | Price |
 |---|---|---:|---:|---:|---:|
@@ -294,4 +323,4 @@ No MCP tool creates or runs a Visual Forecasting project, and this build did not
 | 00000130101 | Agent C oral | +7,630.39 | +312,688.76 | −321,380.72 | +16,322.35 |
 | | **GLP-1 total** | **+3,416,439.29** | **+2,976,946.14** | **−41,088.15** | **+480,581.30** |
 
-**Not yet done:** `run_full_build.sas` has not been re-run with 1.1.0, so the KPRX tables, `demo/results/*.csv`, the data acceptance tests (including the rerun determinism test), `validate_analysis.sas`, the Scene 2 regression and the Scene 3 tests have not run on 1.1.0. Scene 3 should be unaffected because its monthly target is identical, but that is untested.
+**Not re-tested:** the Scene 1 live call files from the Viya clone (Jeff needs to pull `d32ec6f` in SAS Studio first) and the Visual Forecasting project (not yet created). `CASUSER.KPRX_S3_VF_INPUT_O48` was rebuilt; its values are unchanged because the history is identical.

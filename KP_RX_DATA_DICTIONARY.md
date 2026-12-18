@@ -1,7 +1,7 @@
 # KP Pharmacy Finance Demo: Synthetic Data Dictionary
 
-**Generator:** `sas/generate_pharmacy_data.sas`, version `KPRX-SYN-1.1.0`, seed `20261217`
-**Status:** 1.0.0 built and validated on December 17, 2026. 1.1.0 (two GLP-1 NDC packages added) tested in a SAS WORK library on December 18, 2026; the KPRX library still holds 1.0.0 until `run_full_build.sas` is re-run (see `KP_RX_TEST_RESULTS.md`, section 10)
+**Generator:** `sas/generate_pharmacy_data.sas`, version `KPRX-SYN-1.1.1`, seed `20261217`
+**Status:** 1.0.0 built and validated on December 17, 2026. 1.1.1 (two GLP-1 NDC packages added) built and validated on December 18, 2026 (see `KP_RX_TEST_RESULTS.md`, section 10)
 **Storage:** SAS library `KPRX` = `<SAS home>/kp_rx_demo/data` on the Viya compute server (not in Git). Rebuild any time with `sas/run_full_build.sas`.
 
 **All data is synthetic.** No KP data, PHI or real product data is used. Product codes are invented: every GPI code starts with `00` and every NDC uses labeler `00000`, which are not assigned to real products. Every drug label starts with `Syn`. Dollar amounts are not KP figures.
@@ -26,7 +26,7 @@
   - Syn Immunology Biologic A: pen and syringe (separate generated products).
   - Syn GLP-1 Agent A pen: single-pen NDC `00000110101` and 3-pen carton NDC `00000110102`.
   - Syn GLP-1 Agent B pen: single-pen NDC `00000120101` and 3-pen carton NDC `00000120102`.
-- **GLP-1 package splits (added in 1.1.0):** after all random draws, the generated Agent A and Agent B pen rows are split between the two packages with a fixed share, so every drug, GPI-14, category and monthly total is the same as in 1.0.0. Both packages have the same price per 30-day fill. Agent A's carton share is 30% through Dec 2025 and rises 2.5 points a month in 2026 (57.5% in Nov 2026); the budget keeps the Dec 2025 share of 30%. Agent B's carton share is 35% throughout. The carton rows in `RX_DRUG_MASTER` copy the parent's generator parameters; only NDC and label differ.
+- **GLP-1 package splits (added in 1.1.x):** after all random draws, the generated Agent A and Agent B pen rows are split between the two packages with a fixed share, so every drug, GPI-14, category and monthly total is the same as in 1.0.0. Both packages have the same price per 30-day fill. Agent A's carton share is 30% through Dec 2025 and rises 2.5 points a month in 2026 (57.5% in Nov 2026); the budget keeps the Dec 2025 share of 30%. Agent B's carton share is 35% throughout. The carton rows in `RX_DRUG_MASTER` copy the parent's generator parameters; only NDC and label differ. The Scene 3 target (`RX_MONTHLY_HISTORY.actual_spend`) is summed from the rows **before** the split, so it is bit-for-bit the 1.0.0 target; it still equals the sum of the `RX_DRUG_MONTH` actual rows within $0.005 (tested every month). Summing the split rows instead changed Scene 3's input selection (see the test results, section 10.2).
 - **Quantity unit:** `RX30`, meaning 30-day-equivalent fills. Every category uses this one unit, so quantities add up within a category (tested).
 - **Currency:** US dollars. Each row's spend is rounded to cents. Unit prices are derived, never stored independently.
 
