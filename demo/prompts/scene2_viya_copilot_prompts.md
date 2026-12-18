@@ -2,7 +2,7 @@
 
 **Status:** **Not tested.** Claude Code cannot open the Viya Copilot panel. Before the demo, Jeff must confirm which of these actions the installed release supports: explain code, suggest an edit, insert or replace code.
 
-**Program to open:** `sas/calculate_variances.sas`, the step-1 routine that the approved Scene 1 coordinator calls, with `sas/run_spending_investigation.sas` as context. Open it from the Viya Git clone (`@repos/kp-fin-rx-forecasting/sas/`) after Jeff pulls the approved commit. That copy is identical to the code Scene 1 ran: compare its Git blob ID with `demo/approved/APPROVED_SCENE1_MANIFEST.md`.
+**Program to open:** `sas/calculate_variances.sas`, the step-1 routine that the approved Scene 1 coordinator calls, with `sas/run_spending_investigation.sas` as context. Open it from the Viya Git clone (`@repos/kp-fin-rx-forecasting/sas/`). That copy is the code Scene 1 ran: Scene 1's output title shows `(CONFIRMED)` only when these files match the approved versions in `demo/approved/approved_versions.txt`.
 
 ---
 

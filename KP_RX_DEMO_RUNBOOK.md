@@ -11,9 +11,9 @@ Status key: ✅ tested by Claude Code on Dec 17 · 🔲 to be done or rehearsed 
 
 | # | Step | Status |
 |---|---|---|
-| 1.1 | Review and approve the finance assumptions (`KP_RX_DATA_DICTIONARY.md` §4), the PVM conventions and the exception wording. | 🔲 |
+| 1.1 | Review and approve the finance assumptions (`KP_RX_DATA_DICTIONARY.md` §4), the PVM conventions and the exception wording. | ✅ Dec 18 (basis: `demo/BUDGET_ASSUMPTION_CHECK.md`) |
 | 1.2 | Review the pull request for branch `claude/kp-rx-build` and merge it. | 🔲 |
-| 1.3 | In SAS Studio: pull the Viya clone `@repos/kp-fin-rx-forecasting` so `sas/`, `demo/` and `visual-forecasting/` appear there. Check the coordinator's blob ID against `demo/approved/APPROVED_SCENE1_MANIFEST.md`. | 🔲 |
+| 1.3 | In SAS Studio: pull the Viya clone `@repos/kp-fin-rx-forecasting` so `sas/`, `demo/` and `visual-forecasting/` appear there. Run `demo/approved/scene1_step1_variance.sas` once and check the title ends `(CONFIRMED)`. | ✅ Dec 18 (branch `claude/kp-rx-build`); repeat after merging to master |
 | 1.4 | Data already exists in `~/kp_rx_demo/data`. To rebuild everything (about 1 minute), run `sas/run_full_build.sas` and confirm the result is **overall PASS**. | ✅ (last run Dec 17, PASS) |
 | 1.5 | Configure the SAS MCP Server in VS Code for GitHub Copilot Agent Mode, using the same server your Claude Code connection uses. Keep the URL and any token in your VS Code user settings, **not in this repo**. | 🔲 |
 | 1.6 | Check VS Code's tool-approval behaviour: Copilot must show the `execute_sas_code` input and wait. Leave auto-approve off. | 🔲 |
@@ -41,7 +41,7 @@ Status key: ✅ tested by Claude Code on Dec 17 · 🔲 to be done or rehearsed 
 
 | Min | Action | Expected | Fallback |
 |---|---|---|---|
-| 0-1 | Open `sas/run_spending_investigation.sas` from the Viya clone. Point out the commit and manifest. | same blob ID as the manifest | — |
+| 0-1 | Open `sas/run_spending_investigation.sas` from the Viya clone. Say this is the same saved program Scene 1 just ran, and point to the Scene 1 output title. | title ends `Approved code version: KPRX Scene 1 v1.0 (tested 2026-12-17) (CONFIRMED)` | — |
 | 1-4 | Viya Copilot Prompt 1, explain (`demo/prompts/scene2_viya_copilot_prompts.md`). Correct any wrong statement. | mentions fixed order, conventions, gate | C |
 | 4-7 | Open `calculate_variances.sas`. Prompt 2, enhancement. **Review** the change. Save it as `calculate_variances_copilot.sas`. | additions only; divides by total variance; zero-total branch | D |
 | 7-9 | Run `validate_scene2_enhancement.sas` with `kprx_s2_patch` set to the new file. | 14 / 14 PASS; GLP1 361.78% | D |
