@@ -46,14 +46,36 @@ A good answer is short: three effects, three drugs with their products, checks p
 
 **If Copilot launches into the method or the exception rules:** let it finish or say "keep it short", then move on. Do not explain the formulas live; use the Q&A backup if someone asks.
 
-## Prompt 3 (optional): reviewed exploratory query (about 2 minutes)
+## Prompt 3 (optional): Copilot writes new code: is this one month, or a trend? (about 3 minutes)
+
+This shows that Copilot can write new SAS code, not only run approved programs. The question is the natural next one after Prompt 2: when did the GLP-1 gap start, and how big is it for the year?
 
 ```
-Draft a simple SAS PROC SQL summary of November 2026 budget and actual spend by category from KPRX.RX_DRUG_MONTH, without changing the validated decomposition.
-Show me all the code and wait for my approval before running it. After it runs, compare its category differences with KPRX.VAR_CATEGORY.
+Write SAS code that charts GLP-1 budget versus actual spending by month for 2026, and adds up the year-to-date difference.
+Show me the code and wait for my approval before running it. Then tell me when the gap started to grow, and confirm that November matches what the approved program reported.
 ```
 
-Review the drafted code against `demo/approved/rx_category_summary_reference.sas` (the tested reference version) before approving. **Expected:** every category difference matches the validated routine exactly.
+**What to check before approving:** short, readable code: a monthly sum, a running total, one chart, one table and a November comparison. The tested reference version is `demo/approved/rx_glp1_monthly_trend_reference.sas`. Copilot's code will differ in detail; the numbers must not.
+
+**Expected (tested Dec 18, 2026):** GLP-1 is over budget every month. January to June: +$0.8M to +$1.6M a month. **July: +$2.8M (20.3%)**, and it stays high (peak +$3.9M in September). **Year to date: +$23,600,424.** November: **+$3,416,439.29 = MATCH** with the approved program.
+
+**Talk track:** "I asked a new question in plain English. Copilot wrote the SAS, I reviewed it, and it checked itself against the approved number we just saw." Copilot reports *when* the gap grew, not *why*. If asked, the presenter says July is when the new GLP-1 product launched and a price increase took effect.
+
+### Show the chart
+
+The chart in the SAS results link appears as a **black box** in a browser: the Viya file server blocks the styling the chart needs (diagnosed Dec 18, 2026). A downloaded copy displays correctly. After the code runs:
+
+```
+Save the results page from that run into demo/live_results and open it.
+```
+
+**Expected:** Copilot calls the SAS MCP tool `download_file` with the `html_results_file_id` from the run, saves the page as `demo/live_results/glp1_monthly_trend.html`, and opens it (VS Code Simple Browser, or the default browser via the terminal; approve the command). The chart and table display normally. `demo/live_results/` is Git-ignored, so these files are never committed.
+
+**If Copilot cannot save or open it:** open `demo/live_results/` in the VS Code Explorer and double-click the file, or skip the chart and use the table and Copilot's summary.
+
+**Status:** the code, the November check and the download-and-open step were tested with Claude Code on Dec 18, 2026. **Not yet tested with GitHub Copilot.**
+
+The previous optional prompt (a category summary checked against `KPRX.VAR_CATEGORY`) is kept as a backup in `demo/approved/rx_category_summary_reference.sas`.
 
 ## Prompt 4: close (about 1 minute)
 

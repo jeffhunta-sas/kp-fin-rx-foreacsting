@@ -25,6 +25,21 @@ This repository is a SAS Viya demonstration for pharmacy finance. The data is sy
 - Signed category shares can exceed 100% when other categories offset.
 - Do not label the data, the budget or the results as synthetic unless the user asks. Never claim the figures are real Kaiser Permanente results.
 
-## Optional exploratory query
+## Writing new SAS code (optional prompt)
 
-You may draft a **simple** PROC SQL summary if the user asks. Show it, wait for approval, and afterwards compare it with the validated table `KPRX.VAR_CATEGORY`. The reference version is `demo/approved/rx_category_summary_reference.sas`.
+You may write **simple, readable** SAS when the user asks a new question, for example a monthly GLP-1 budget versus actual chart with a year-to-date total.
+
+- Read the data from `KPRX.RX_DRUG_MONTH` (`scenario` is `budget` or `actual`; `month_key` is `YYYY-MM`; `category_code` is `GLP1` for GLP-1). Assign the library read-only: `libname kprx "%sysget(HOME)/kp_rx_demo/data" access=readonly;`
+- Keep it short: one summary step, one chart (PROC SGPLOT), one table. Use plain titles and labels.
+- **Show the full code and wait for approval before running it.**
+- When the user asks to confirm a month against the approved program, compare with `KPRX.VAR_CATEGORY` (`category_code`, `dollar_variance`) and print MATCH or DIFFERENT.
+- Report only numbers SAS returned. Say *when* something changed, not *why*, unless the user asks.
+- The tested reference version is `demo/approved/rx_glp1_monthly_trend_reference.sas`. An older reference, `demo/approved/rx_category_summary_reference.sas`, is a backup.
+
+## Showing charts
+
+Charts in the SAS results link appear as a black box in a browser, because the Viya file server blocks their styling. When the user asks to save or open the results page:
+
+1. Call the SAS MCP tool `download_file` with the `html_results_file_id` returned by the `execute_sas_code` run.
+2. Save the returned HTML, unchanged, to `demo/live_results/<short_name>.html` (this folder is Git-ignored). Never save results anywhere else in the repository.
+3. Open the saved file for the user (VS Code Simple Browser, or the default browser from the terminal with the user's approval).

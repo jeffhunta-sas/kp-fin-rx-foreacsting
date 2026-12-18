@@ -17,6 +17,7 @@ Status key: ✅ tested by Claude Code on Dec 17 · 🔲 to be done or rehearsed 
 | 1.4 | Data already exists in `~/kp_rx_demo/data`. To rebuild everything (about 1 minute), submit `sas/run_full_build_job.sas` from the Viya clone (in SAS Studio or as a background job) and confirm the last log line reads `KPRX FULLBUILD: overall=PASS SYSCC=0`. Do not submit `run_full_build.sas` by itself: it needs `kp_rx_setup.sas` to run first, and fails with "macro KPRX_INCLUDE not resolved" and "Libref KPRX is not assigned" without it. A passing log still shows 5 ERROR lines from deliberate failure tests and 4 WARNING lines from 2 ARIMAX runs that may not have converged. | ✅ (last run Dec 18, PASS, data 1.1.1) |
 | 1.5 | Configure the SAS MCP Server in VS Code for GitHub Copilot Agent Mode, using the same server your Claude Code connection uses. Keep the URL and any token in your VS Code user settings, **not in this repo**. | 🔲 |
 | 1.6 | Check VS Code's tool-approval behaviour: Copilot must show the `execute_sas_code` input and wait. Leave auto-approve off. | 🔲 |
+| 1.6a | Rehearse optional prompt 3 with Copilot, including "save the results page … and open it". Check that Copilot can call `download_file`, saves into `demo/live_results/`, and that the chart displays. | 🔲 (tested with Claude Code Dec 18) |
 | 1.7 | Verify Viya Copilot in SAS Studio: explain code, suggest an edit, insert an edit. Record what works. | 🔲 |
 | 1.8 | Build and run the Visual Forecasting project (`visual-forecasting/VF_SETUP_GUIDE.md`), score it, and take screenshots. | 🔲 |
 
@@ -33,8 +34,8 @@ Status key: ✅ tested by Claude Code on Dec 17 · 🔲 to be done or rehearsed 
 | 0-2 | Say the data is synthetic and the comparator is a **synthetic drug-level budget**. | — | — |
 | 2-5 | Prompt 1 (`demo/prompts/scene1_github_copilot_prompts.md`). **Read the SAS code**, approve it. | Approved version CONFIRMED; +$944,333.80 (+2.08%); GLP1 rank 1; gate PASS | A: no MCP tools |
 | 5-10 | Prompt 2: price, volume, mix and top products in one call. Approve. | GLP1 volume +$2.98M, mix −$0.04M, price +$0.48M; top GPI-14 drugs Agent A pen +$2.33M (3-pen carton +$3.05M, single pen −$0.73M), Agent B pen +$0.78M, Agent E pen +$0.42M (new, assigned price); 17 checks PASS | B: call fails or slow |
-| 10-12 | Optional prompt 3 (exploratory query). | category differences match `KPRX.VAR_CATEGORY` | skip if short of time |
-| 12-15 | Prompt 4: close. Add what the analyst's manual process looks like today. | three bullets; figures credited to SAS | — |
+| 10-13 | Optional prompt 3: Copilot writes a GLP-1 monthly trend. Approve the code, then "save the results page … and open it" to show the chart. | gap jumps in July; year to date +$23,600,424; November MATCH; chart displays from `demo/live_results/` | skip the chart and use the table; skip the prompt if short of time |
+| 13-15 | Prompt 4: close. Add what the analyst's manual process looks like today. | three bullets; figures credited to SAS | — |
 
 **Fallback A: Copilot cannot use SAS MCP.** Say "switching to our backup client". In Claude Code, ask it to send the same `demo/approved/` files with `execute_sas_code`. This path was tested end to end on Dec 17.
 **Fallback B: SAS is unavailable or slow.** Open `demo/results/` (`var_category.csv`, `pvm_category.csv`, `pvm_exceptions.csv`, `contrib_ndc.csv`, `inv_checks.csv`) and say: **"These are saved outputs from the tested run on December 17, not a live run."**
