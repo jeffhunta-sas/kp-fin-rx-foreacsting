@@ -28,7 +28,7 @@
   Version : When this file is loaded it checks that the five Scene 1
             programs match demo/approved/approved_versions.txt. If they do
             not, the investigation refuses to run (require_approved=YES).
-  Notes   : Synthetic data only. PVM components are order-dependent
+  Notes   : PVM components are order-dependent
             arithmetic attribution (volume, then mix, then price), not
             causes. Conventionally assigned prices are never shown as
             observed. If the gate is FAIL, no explanation is printed.
@@ -69,7 +69,7 @@
 
   /*--- Approved-version gate */
   %if %upcase(&require_approved) = YES and &kprx_approved_status ne CONFIRMED %then %do;
-    title1 'KP Rx synthetic demo: investigation NOT run';
+    title1 'Pharmacy spending: investigation NOT run';
     title2 'The programs do not match the approved, tested version (see version check below).';
     proc print data=work.kprx_version_check noobs; run;
     title;
@@ -183,7 +183,7 @@
   proc append base=&outlib..inv_run_log data=&outlib..inv_status force; run;
 
   /*--- Report */
-  title1 "KP Rx synthetic demo: actual vs &comparator, &month (step=&step)";
+  title1 "Pharmacy spending: actual vs &comparator, &month (step=&step)";
   title2 "Overall validation gate: &kprx_inv_status   |   Approved code version: &kprx_approved_label (&kprx_approved_status)";
   %if &kprx_inv_status = FAIL %then %do;
     title3 'VALIDATION FAILED: results must not be interpreted. Failed checks below.';

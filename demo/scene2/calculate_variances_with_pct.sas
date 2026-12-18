@@ -20,7 +20,7 @@
             pct_of_total_status to &out._CATEGORY, plus one check. All other
             logic is unchanged from sas/calculate_variances.sas.
             New parameter pct_tol (default 0.005 dollars).
-  Notes   : Synthetic data only. The comparator is the synthetic drug-level
+  Notes   : The comparator is the drug-level
             budget (scenario = 'budget'); it is not a forecast.
 ============================================================================*/
 

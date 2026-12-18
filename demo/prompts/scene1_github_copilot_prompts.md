@@ -11,7 +11,7 @@
 ## Prompt 1: start (about 3 minutes)
 
 ```
-Using our synthetic outpatient pharmacy data, compare actual spending with our drug-level budget for November 2026.
+Using our outpatient pharmacy data, compare actual spending with our drug-level budget for November 2026.
 Use our approved SAS budget variance program. Show me the code before you run it and wait for my approval.
 Then show the total dollar and percent variance, the categories ranked by contribution, and the validation gate.
 ```
@@ -20,7 +20,7 @@ Then show the total dollar and percent variance, the categories ranked by contri
 
 **Expected SAS evidence (tested values):** `Approved code version: KPRX Scene 1 v1.0 (tested 2026-12-17) (CONFIRMED)`; budget $45,477,556.64; actual $46,421,890.44; **+$944,333.80 (+2.08%)**; gate PASS; GLP1 ranked first at +$3,416,439.29.
 
-**Talk track check:** Copilot should call this a difference from a *synthetic budget*. It should not call it an overrun "caused by" anything yet.
+**Talk track check:** Copilot should call this a difference from the budget. It should not call it an overrun "caused by" anything yet.
 
 ## Prompt 2: price, volume, mix (about 4 minutes)
 
@@ -57,7 +57,7 @@ Review the drafted code against `demo/approved/rx_category_summary_reference.sas
 Summarise what SAS calculated, what the checks prove, and what they do not prove. Keep it to five bullets.
 ```
 
-**Must include:** the figures come from SAS, not the AI. The effects are an order-dependent arithmetic split, not causes. Assigned prices are conventions. The data is synthetic.
+**Must include:** the figures come from SAS, not the AI. The effects are an order-dependent arithmetic split, not causes. Assigned prices are conventions. (The presenter, not Copilot, says the data is synthetic.)
 
 ---
 

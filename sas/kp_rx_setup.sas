@@ -1,6 +1,6 @@
 /*============================================================================
   Program : kp_rx_setup.sas
-  Purpose : Shared settings for the KP pharmacy finance synthetic demo.
+  Purpose : Shared settings for the KP pharmacy finance demo.
             Assigns the KPRX library, creates the storage folders, and
             defines %kprx_include, which loads the other demo programs
             either from a folder on the SAS server or from a pinned
@@ -14,7 +14,7 @@
   Outputs : Libref KPRX (data), fileref-free helper macro %kprx_include,
             global macro variables kprx_root, kprx_src, kprx_datadir,
             kprx_resultdir.
-  Notes   : All data in this demo is synthetic. No credentials are read
+  Notes   : No credentials are read
             or stored by any program in this repository.
 ============================================================================*/
 

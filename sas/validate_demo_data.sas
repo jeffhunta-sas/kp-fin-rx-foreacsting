@@ -84,7 +84,7 @@ proc sql noprint;
          '0', put(sum(n_units > 1), best12. -l)
   from (select category_code, count(distinct unit) as n_units from kprx.rx_drug_month group by category_code)
   union all
-  select 'synthetic_identifiers', 'All GPI-14 start with 00 and all NDCs with labeler 00000',
+  select 'reserved_identifiers', 'All GPI-14 start with 00 and all NDCs with labeler 00000',
          '0', put(sum(substr(gpi14, 1, 2) ne '00' or substr(ndc, 1, 5) ne '00000'), best12. -l)
   from kprx.rx_drug_month
   union all
@@ -125,7 +125,7 @@ proc sql;
          d.n_rows as n_drug_rows,
          abs(h.actual_spend - d.drug_sum) + abs(d.drug_sum - c.cat_sum) as abs_difference,
          0.005 as tolerance,
-         'USD; all synthetic outpatient drug rows; no returns/adjustments; row spend rounded to cents'
+         'USD; all outpatient drug rows; no returns/adjustments; row spend rounded to cents'
            as scope_rule length=100,
          h.source_version,
          ifc(calculated abs_difference <= 0.005, 'PASS', 'FAIL') as result length=4

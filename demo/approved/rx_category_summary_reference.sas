@@ -10,7 +10,7 @@
 libname kprx "%sysget(HOME)/kp_rx_demo/data" access=readonly;
 
 proc sql;
-  title 'Exploratory: November 2026 spend by category, budget vs actual (synthetic)';
+  title 'Exploratory: November 2026 spend by category, budget vs actual';
   create table work.explore_cat as
   select category_code,
          sum(case when scenario = 'budget' then spend else 0 end) as budget_spend format=dollar16.2,

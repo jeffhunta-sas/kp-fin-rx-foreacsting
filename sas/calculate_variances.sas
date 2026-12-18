@@ -15,7 +15,7 @@
                               (missing when comparator_spend = 0)
             rank_abs        = 1 for the largest absolute dollar variance;
                               ties broken by category_code (stable order)
-  Notes   : Synthetic data only. The comparator is the synthetic drug-level
+  Notes   : The comparator is the drug-level
             budget (scenario = 'budget'); it is not a forecast.
 ============================================================================*/
 

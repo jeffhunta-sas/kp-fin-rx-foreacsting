@@ -19,19 +19,22 @@
             repeated runs give identical results.
   Notes   : GPI-10, GPI-14 and NDC values are invented. GPI codes start
             with "00" and NDCs with labeler "00000", which are not
-            assigned to real products. Drug labels start with "Syn".
+            assigned to real products. Drug labels use placeholder names (Agent A, Biologic B, ...).
             Dollar amounts are synthetic and are not KP results.
             1.1.x: two GLP-1 GPI-14s are split into two NDC packages
             (section 6). The split uses no random draws, so every total
             and every other product's rows are the same as in 1.0.0.
             The Scene 3 target is summed from the pre-split rows, so it
             is bit-for-bit the 1.0.0 target (section 8).
+            1.1.2: drug and column labels no longer carry a "Syn" or
+            "synthetic" tag (audience-facing text). Every number is
+            unchanged from 1.1.1.
 ============================================================================*/
 
 %global kprx_gen_outlib kprx_seed kprx_version kprx_hist_start kprx_n_months
         kprx_budget_year;
 %if %length(&kprx_gen_outlib) = 0 %then %do; %let kprx_gen_outlib = kprx; %end;
-%let kprx_version     = KPRX-SYN-1.1.1;
+%let kprx_version     = KPRX-1.1.2;
 %let kprx_seed        = 20261217;
 %let kprx_hist_start  = 01DEC2021;   /* first history month                */
 %let kprx_n_months    = 60;          /* Dec 2021 - Nov 2026                */
@@ -52,7 +55,7 @@ data &kprx_gen_outlib..rx_category;
         bud_util_growth bud_price_incr;
   label category_id     = 'Category sort order'
         category_code   = 'Category code'
-        category        = 'Therapeutic category (synthetic grouping)'
+        category        = 'Therapeutic category'
         beta_age65      = 'Generator: utilization sensitivity to 65+ share'
         beta_medicaid   = 'Generator: utilization sensitivity to Medicaid share'
         bud_util_growth = 'Budget assumption: utilization growth vs same month 2025'
@@ -87,37 +90,37 @@ data work._kprx_drug_spec;
         drug_label $ base_qty base_price price_incr util_growth season_amp
         launch_ym $ exit_ym $ zero_ym $ event $;
 datalines;
-1|1|10|1|1101|GLP1|Syn GLP-1 Agent A pen|2600|850|0.045|0.18|0||||ACCEL
-1|2|10|1|1201|GLP1|Syn GLP-1 Agent B pen|1800|920|0.05|0.22|0||||PRICE_JUL26
-1|3|20|1|1301|GLP1|Syn GLP-1 Agent C oral|700|980|0.05|0.10|0||||
-1|4|10|1|1401|GLP1|Syn GLP-1 Agent D daily|900|760|0.03|-0.08|0||||
-1|5|10|1|1501|GLP1|Syn GLP-1 Agent E pen|400|1150|0|0|0|2026-07|||RAMP6
-2|1|10|1|2101|INSUL|Syn Basal Insulin A|3200|320|0|0.01|0||||PRICE_CUT26
-2|2|10|1|2201|INSUL|Syn Basal Insulin B|1500|290|0.02|0.01|0||||
-2|3|10|1|2301|INSUL|Syn Rapid Insulin A|2100|260|0.02|0.01|0||||
-2|4|10|1|2401|INSUL|Syn Rapid Insulin B|900|240|0.02|0|0||||
-3|1|10|1|3101|ONCO|Syn Oral Oncology Agent A|110|13500|0.06|0.06|0||||
-3|2|10|1|3201|ONCO|Syn Oral Oncology Agent B|75|15800|0.06|0.08|0||||
-3|3|10|1|3301|ONCO|Syn Oral Oncology Agent C|60|11200|0.05|0.02|0||2026-08||
-3|4|10|1|3401|ONCO|Syn Oral Oncology Agent D|40|9800|0.05|0.04|0|||2026-11|
-4|1|10|1|4101|IMMU|Syn Immunology Biologic A pen|250|6900|0.05|0.03|0||||BIOSIM_LOSS
-4|1|10|2|4102|IMMU|Syn Immunology Biologic A syringe|170|6900|0.05|0.03|0||||BIOSIM_LOSS
-4|2|10|1|4201|IMMU|Syn Immunology Biosimilar A1|260|2600|0|0|0|2025-03|||RAMP18
-4|3|10|1|4301|IMMU|Syn Immunology Biologic B|310|7400|0.055|0.05|0||||
-4|4|10|1|4401|IMMU|Syn Immunology Biologic C|150|5600|0.04|0.02|0||||
-5|1|10|1|5101|CARD|Syn Statin generic|21000|12|-0.03|0.02|0||||
-5|2|10|1|5201|CARD|Syn ARB generic|15000|14|-0.02|0.01|0||||
-5|3|10|1|5301|CARD|Syn Anticoagulant A|3800|540|0.06|0.04|0||||
-5|4|10|1|5401|CARD|Syn Anticoagulant B|2200|560|0.06|0.03|0||||
-5|5|10|1|5501|CARD|Syn PCSK9 Inhibitor|260|520|0|0.10|0||||
-6|1|10|1|6101|RESP|Syn ICS-LABA Inhaler A|4200|310|0.03|0.01|0.15||||
-6|2|10|1|6201|RESP|Syn ICS-LABA Inhaler B|2300|290|0.03|0|0.15||||
-6|3|10|1|6301|RESP|Syn Rescue Inhaler|6000|45|0.02|0.01|0.25||||
-6|4|10|1|6401|RESP|Syn LAMA Inhaler|1500|420|0.03|0.02|0.10||||
-7|1|10|1|7101|BEHV|Syn SSRI generic|24000|9|-0.02|0.03|0.03||||
-7|2|10|1|7201|BEHV|Syn SNRI generic|9000|15|-0.01|0.03|0.03||||
-7|3|10|1|7301|BEHV|Syn LAI Antipsychotic|380|2400|0.04|0.04|0||||
-7|4|10|1|7401|BEHV|Syn ADHD Stimulant|7000|95|0.03|0.05|0.05||||
+1|1|10|1|1101|GLP1|GLP-1 Agent A pen|2600|850|0.045|0.18|0||||ACCEL
+1|2|10|1|1201|GLP1|GLP-1 Agent B pen|1800|920|0.05|0.22|0||||PRICE_JUL26
+1|3|20|1|1301|GLP1|GLP-1 Agent C oral|700|980|0.05|0.10|0||||
+1|4|10|1|1401|GLP1|GLP-1 Agent D daily|900|760|0.03|-0.08|0||||
+1|5|10|1|1501|GLP1|GLP-1 Agent E pen|400|1150|0|0|0|2026-07|||RAMP6
+2|1|10|1|2101|INSUL|Basal Insulin A|3200|320|0|0.01|0||||PRICE_CUT26
+2|2|10|1|2201|INSUL|Basal Insulin B|1500|290|0.02|0.01|0||||
+2|3|10|1|2301|INSUL|Rapid Insulin A|2100|260|0.02|0.01|0||||
+2|4|10|1|2401|INSUL|Rapid Insulin B|900|240|0.02|0|0||||
+3|1|10|1|3101|ONCO|Oral Oncology Agent A|110|13500|0.06|0.06|0||||
+3|2|10|1|3201|ONCO|Oral Oncology Agent B|75|15800|0.06|0.08|0||||
+3|3|10|1|3301|ONCO|Oral Oncology Agent C|60|11200|0.05|0.02|0||2026-08||
+3|4|10|1|3401|ONCO|Oral Oncology Agent D|40|9800|0.05|0.04|0|||2026-11|
+4|1|10|1|4101|IMMU|Immunology Biologic A pen|250|6900|0.05|0.03|0||||BIOSIM_LOSS
+4|1|10|2|4102|IMMU|Immunology Biologic A syringe|170|6900|0.05|0.03|0||||BIOSIM_LOSS
+4|2|10|1|4201|IMMU|Immunology Biosimilar A1|260|2600|0|0|0|2025-03|||RAMP18
+4|3|10|1|4301|IMMU|Immunology Biologic B|310|7400|0.055|0.05|0||||
+4|4|10|1|4401|IMMU|Immunology Biologic C|150|5600|0.04|0.02|0||||
+5|1|10|1|5101|CARD|Statin generic|21000|12|-0.03|0.02|0||||
+5|2|10|1|5201|CARD|ARB generic|15000|14|-0.02|0.01|0||||
+5|3|10|1|5301|CARD|Anticoagulant A|3800|540|0.06|0.04|0||||
+5|4|10|1|5401|CARD|Anticoagulant B|2200|560|0.06|0.03|0||||
+5|5|10|1|5501|CARD|PCSK9 Inhibitor|260|520|0|0.10|0||||
+6|1|10|1|6101|RESP|ICS-LABA Inhaler A|4200|310|0.03|0.01|0.15||||
+6|2|10|1|6201|RESP|ICS-LABA Inhaler B|2300|290|0.03|0|0.15||||
+6|3|10|1|6301|RESP|Rescue Inhaler|6000|45|0.02|0.01|0.25||||
+6|4|10|1|6401|RESP|LAMA Inhaler|1500|420|0.03|0.02|0.10||||
+7|1|10|1|7101|BEHV|SSRI generic|24000|9|-0.02|0.03|0.03||||
+7|2|10|1|7201|BEHV|SNRI generic|9000|15|-0.01|0.03|0.03||||
+7|3|10|1|7301|BEHV|LAI Antipsychotic|380|2400|0.04|0.04|0||||
+7|4|10|1|7401|BEHV|ADHD Stimulant|7000|95|0.03|0.05|0.05||||
 ;
 run;
 
@@ -138,9 +141,9 @@ data &kprx_gen_outlib..rx_drug_master;
   gpi14 = cats(gpi10, put(strength_no, z4.));
   ndc   = cats('00000', put(product_no, z4.), put(pkg_no, z2.));
   unit  = 'RX30';
-  label gpi10 = 'Synthetic GPI-10 (drug group)'
-        gpi14 = 'Synthetic GPI-14 (drug + strength)'
-        ndc   = 'Synthetic 11-digit NDC'
+  label gpi10 = 'GPI-10 (drug group)'
+        gpi14 = 'GPI-14 (drug + strength)'
+        ndc   = '11-digit NDC'
         unit  = 'Dispensing unit: 30-day-equivalent fill';
   keep category_id category_code category gpi10 gpi14 ndc product_no drug_label
        unit base_qty base_price price_incr util_growth season_amp launch_ym
@@ -206,7 +209,7 @@ data &kprx_gen_outlib..rx_member_month;
     output;
   end;
   label month_index = 'Month sequence (1 = Dec 2021)'
-        members     = 'Total enrolled members (synthetic)';
+        members     = 'Total enrolled members';
   keep month_index month month_key members members_: share_:;
 run;
 
@@ -345,8 +348,8 @@ data work._kprx_pkg_spec;
   length parent_ndc new_ndc $11 new_label $40;
   input parent_ndc $ new_ndc $ new_label $ pkg_share_start pkg_share_step;
 datalines;
-00000110101|00000110102|Syn GLP-1 Agent A pen 3-pen carton|0.30|0.025
-00000120101|00000120102|Syn GLP-1 Agent B pen 3-pen carton|0.35|0
+00000110101|00000110102|GLP-1 Agent A pen 3-pen carton|0.30|0.025
+00000120101|00000120102|GLP-1 Agent B pen 3-pen carton|0.35|0
 ;
 run;
 
@@ -430,11 +433,11 @@ data &kprx_gen_outlib..rx_drug_month;
          drug_label unit quantity spend unit_price source_version;
   set &kprx_gen_outlib..rx_drug_month;
   format spend dollar18.2 unit_price dollar14.4 quantity comma12.;
-  label scenario   = 'Scenario: actual or budget (synthetic drug-level budget)'
+  label scenario   = 'Scenario: actual or budget (drug-level budget)'
         month      = 'Month (first day)'
         month_key  = 'Month as YYYY-MM'
         quantity   = 'Dispensed quantity (30-day-equivalent fills)'
-        spend      = 'Spend in USD (synthetic, rounded to cents)'
+        spend      = 'Spend in USD (rounded to cents)'
         unit_price = 'Derived unit price = spend / quantity (missing if quantity = 0)'
         source_version = 'Generator version';
 run;

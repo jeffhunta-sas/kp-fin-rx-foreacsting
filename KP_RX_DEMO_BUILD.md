@@ -121,7 +121,7 @@ Run the generator twice and compare stable digests/row values, schema, counts, m
 
 ### 5.2 Live conversational investigation (prompts to rehearse)
 
-- **Start:** “Using our synthetic outpatient pharmacy data, compare actual spending with our **drug-level budget** for [month]. Use our approved SAS budget variance program. Show me the code before you run it and wait for my approval. Then show the total dollar and percent variance, the categories ranked by contribution, and the validation gate.”
+- **Start:** “Using our outpatient pharmacy data, compare actual spending with our **drug-level budget** for [month]. Use our approved SAS budget variance program. Show me the code before you run it and wait for my approval. Then show the total dollar and percent variance, the categories ranked by contribution, and the validation gate.”
 - **Follow-up:** “For the leading contributing category, run our approved price-volume-mix program. Show me the code before you run it. Explain the method, show its three effects and the SAS reconciliation checks, and report exceptions rather than assigning a residual to mix.”
 - **Drill-down:** “Which GPI-14/NDC products contributed most to the spending difference and to each effect? Use our approved drug contributors program. Show me the code before you run it. Show the numbers and how they reconcile to the category.”
 
