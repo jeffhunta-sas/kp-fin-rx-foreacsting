@@ -2,7 +2,7 @@
 
 **Status:** The SAS calls behind these prompts were tested through the SAS MCP Server with **Claude Code** as the client (see `KP_RX_TEST_RESULTS.md` §4). **They have not been tested with GitHub Copilot.** Rehearse them in VS Code before January 6 (`KP_RX_DEMO_RUNBOOK.md` §2).
 
-**How the calls work:** GitHub Copilot calls the MCP tool `execute_sas_code` and sends the text of one file from `demo/approved/`, about 10 lines. That file tells SAS to load the approved investigation program **saved in the Viya project folder** and run one step. Before running, SAS confirms the program matches the approved, tested version; the output title says `(CONFIRMED)`. Copilot does not write the price-volume-mix code.
+**How the calls work:** The prompts use plain business language. `.github/copilot-instructions.md` maps each phrase to a file ("approved budget variance program" → `rx_budget_variance.sas`, and so on), so the presenter never types a tool or file name. GitHub Copilot calls the MCP tool `execute_sas_code` and sends the text of one file from `demo/approved/`, about 10 lines. That file tells SAS to load the approved investigation program **saved in the Viya project folder** and run one step. Before running, SAS confirms the program matches the approved, tested version; the output title says `(CONFIRMED)`. Copilot does not write the price-volume-mix code.
 
 **Approval:** Before each call, the presenter reads the SAS text Copilot is about to send and clicks VS Code's tool-confirmation button. Expected behaviour, still to be verified: VS Code shows the tool name and its input and waits for **Continue**. Do not turn on auto-approve for this demo.
 
@@ -11,11 +11,12 @@
 ## Prompt 1: start (about 3 minutes)
 
 ```
-Using our synthetic outpatient pharmacy data, compare actual spending with the documented drug-level budget for November 2026.
-Use the validated SAS variance routine through the SAS MCP Server: send the exact contents of demo/approved/scene1_step1_variance.sas to execute_sas_code.
-Before running anything, show me the SAS code you will send and wait for my approval.
+Using our synthetic outpatient pharmacy data, compare actual spending with our drug-level budget for November 2026.
+Use our approved SAS budget variance program. Show me the code before you run it and wait for my approval.
 Then show the total dollar and percent variance, the categories ranked by contribution, and the validation gate.
 ```
+
+**What to check before approving:** the code Copilot shows should be `demo/approved/rx_budget_variance.sas`, about 10 lines, starting `/* Pharmacy budget variance: total and by drug category`. If it is longer, or Copilot wrote its own SAS, reject it and re-prompt: "Use the approved program in demo/approved/rx_budget_variance.sas, unchanged." Talk track: "It's running our approved program, and SAS confirms the version before it calculates anything."
 
 **Expected SAS evidence (tested values):** `Approved code version: KPRX Scene 1 v1.0 (tested 2026-12-17) (CONFIRMED)`; budget $45,477,556.64; actual $46,421,890.44; **+$944,333.80 (+2.08%)**; gate PASS; GLP1 ranked first at +$3,416,439.29.
 
@@ -24,7 +25,7 @@ Then show the total dollar and percent variance, the categories ranked by contri
 ## Prompt 2: price, volume, mix (about 4 minutes)
 
 ```
-For the leading contributing category, run our validated price-volume-mix analysis: send demo/approved/scene1_step2_pvm.sas to execute_sas_code after showing it to me.
+For the leading contributing category, run our approved price-volume-mix program. Show me the code before you run it.
 Explain the method (fixed order: volume, then mix, then price), show the three effects for that category and the report total,
 show the SAS reconciliation checks, and list the PVM exceptions. Do not assign any unexplained amount to mix.
 ```
@@ -35,7 +36,7 @@ show the SAS reconciliation checks, and list the PVM exceptions. Do not assign a
 
 ```
 Which GPI-14 and NDC products contributed most to the GLP-1 difference and to each effect?
-Use the validated contributor routine: send demo/approved/scene1_step3_contributors.sas after showing it to me.
+Use our approved drug contributors program. Show me the code before you run it.
 Show the numbers, say which prices were assigned by convention rather than observed, and show how the drugs reconcile to the category.
 ```
 
@@ -48,7 +49,7 @@ Draft a simple SAS PROC SQL summary of November 2026 budget and actual spend by 
 Show me all the code and wait for my approval before running it. After it runs, compare its category differences with KPRX.VAR_CATEGORY.
 ```
 
-Review the drafted code against `demo/approved/scene1_optional_category_summary.sas` (the tested reference version) before approving. **Expected:** every category difference matches the validated routine exactly.
+Review the drafted code against `demo/approved/rx_category_summary_reference.sas` (the tested reference version) before approving. **Expected:** every category difference matches the validated routine exactly.
 
 ## Prompt 5: close (about 1 minute)
 
@@ -65,6 +66,7 @@ Summarise what SAS calculated, what the checks prove, and what they do not prove
 | Symptom | Action |
 |---|---|
 | Copilot does not see the SAS MCP tools | Switch to the Claude Code fallback (runbook §4) or show the saved output in `demo/results/`, labelled as prepared. |
+| Copilot does not find the approved program, or writes its own SAS | Reject the call. Re-prompt with the file name: "Use the approved program in demo/approved/rx_budget_variance.sas, unchanged." (Step 2: `rx_price_volume_mix.sas`; step 3: `rx_drug_contributors.sas`.) |
 | Copilot rewrites or summarises the SAS before sending it | Reject the call. Re-prompt: "send the file contents exactly, unchanged". |
 | Gate shows FAIL | Narrate the failed checks. **Do not explain the numbers.** (This is the designed behaviour.) |
-| Call is slow (more than 60 seconds) | Run `scene1_step3_contributors.sas` once. It prints all three steps. |
+| Call is slow (more than 60 seconds) | Run `rx_drug_contributors.sas` once. It prints all three steps. |

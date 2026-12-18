@@ -41,10 +41,12 @@ These were computed in SAS from Git commit `eb34ce907e1ff89a226e8dd68798a495db31
 
 | Step | File | Status |
 |---|---|---|
-| 1 | `scene1_step1_variance.sas` | ✅ run from the Viya clone Dec 18: CONFIRMED, gate PASS |
-| 2 | `scene1_step2_pvm.sas` | ✅ same |
-| 3 | `scene1_step3_contributors.sas` | ✅ same (17/17 checks) |
-| optional | `scene1_optional_category_summary.sas` | ✅ reads the data tables directly; tested Dec 17 |
+| 1 | `rx_budget_variance.sas` | ✅ run from the Viya clone Dec 18: CONFIRMED, gate PASS |
+| 2 | `rx_price_volume_mix.sas` | ✅ same |
+| 3 | `rx_drug_contributors.sas` | ✅ same (17/17 checks) |
+| optional | `rx_category_summary_reference.sas` | ✅ reads the data tables directly; tested Dec 17 |
+
+On 2026-12-18 these files were renamed from `scene1_step1_variance.sas`, `scene1_step2_pvm.sas`, `scene1_step3_contributors.sas` and `scene1_optional_category_summary.sas` so the demo shows realistic program names. Only the file names and the first comment line changed. The call files are not in the approved list, so the digests above are unchanged. The Dec 17–18 tests in the table were run under the old names.
 
 Claude Code only reads the Viya `@repos` folder through SAS; it never edits it or runs Git there.
 

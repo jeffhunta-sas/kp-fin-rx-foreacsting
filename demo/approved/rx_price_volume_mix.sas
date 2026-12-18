@@ -1,4 +1,4 @@
-/* Scene 1 - step 2: price, volume and mix by category
+/* Pharmacy budget variance: price, volume and mix by drug category
    Runs the approved spending investigation saved in the Viya project folder.
    It first confirms the programs match the approved, tested version;
    if they do not, it stops without running. Data is synthetic. */

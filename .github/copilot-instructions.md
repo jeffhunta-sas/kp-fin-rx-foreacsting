@@ -5,10 +5,12 @@ This repository is a SAS Viya demonstration for pharmacy finance. It uses **synt
 ## When asked to investigate the pharmacy spending variance
 
 1. Use the SAS MCP Server tool `execute_sas_code`.
-2. Send the **exact, unchanged contents** of one file from `demo/approved/`:
-   - total and category variance: `demo/approved/scene1_step1_variance.sas`
-   - price-volume-mix: `demo/approved/scene1_step2_pvm.sas`
-   - GPI-14 / NDC contributors: `demo/approved/scene1_step3_contributors.sas`
+2. Send the **exact, unchanged contents** of one file from `demo/approved/`. Users ask in plain language; match the request to the file:
+   - "approved budget variance program", or total and category variance: `demo/approved/rx_budget_variance.sas`
+   - "approved price-volume-mix program": `demo/approved/rx_price_volume_mix.sas`
+   - "approved drug contributors program", or GPI-14 / NDC contributors: `demo/approved/rx_drug_contributors.sas`
+
+   If the request is about the pharmacy spending variance, use one of these files even if the user does not name it. Do not write your own SAS for these analyses.
 3. **Before every tool call, show the user the full SAS code you will send and wait for their approval.** Never send code the user has not seen.
 4. Do not write, rewrite or "improve" the price-volume-mix, variance or ranking logic. Do not change parameters unless the user asks. The programs reject unexpected values.
 5. These files run the approved programs saved in the Viya project folder. If the output says the approved version was **not confirmed**, report that and stop; do not try another way to run the analysis.
@@ -24,4 +26,4 @@ This repository is a SAS Viya demonstration for pharmacy finance. It uses **synt
 
 ## Optional exploratory query
 
-You may draft a **simple** PROC SQL summary if the user asks. Show it, wait for approval, and afterwards compare it with the validated table `KPRX.VAR_CATEGORY`. The reference version is `demo/approved/scene1_optional_category_summary.sas`.
+You may draft a **simple** PROC SQL summary if the user asks. Show it, wait for approval, and afterwards compare it with the validated table `KPRX.VAR_CATEGORY`. The reference version is `demo/approved/rx_category_summary_reference.sas`.

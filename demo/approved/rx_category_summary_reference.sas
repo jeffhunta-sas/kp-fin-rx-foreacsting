@@ -1,5 +1,5 @@
 /*============================================================================
-  Scene 1, OPTIONAL - reference version of the simple exploratory query
+  Category summary - reference version of the simple exploratory query
   Purpose : What a reviewed, Copilot-drafted "simple category summary"
             should look like. It reads the canonical table directly and
             does NOT use or change the validated decomposition.

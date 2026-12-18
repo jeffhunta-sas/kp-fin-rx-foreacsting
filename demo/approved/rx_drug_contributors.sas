@@ -1,4 +1,4 @@
-/* Scene 1 - step 3: GPI-14 and NDC contributors in GLP-1
+/* Pharmacy budget variance: top GPI-14 and NDC drug contributors in GLP-1
    Runs the approved spending investigation saved in the Viya project folder.
    It first confirms the programs match the approved, tested version;
    if they do not, it stops without running. Data is synthetic. */

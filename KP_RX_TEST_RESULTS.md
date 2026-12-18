@@ -119,6 +119,8 @@ Individual `.sas` files are **not** separate MCP tools. Only the server's generi
 | 3. GPI-14/NDC contributors (category GLP1) | `demo/approved/scene1_step3_contributors.sas` | yes | Gate PASS; 17 checks PASS |
 | Optional reviewed exploratory query | `demo/approved/scene1_optional_category_summary.sas` | yes | Category differences equal the validated routine to $0.000000 |
 
+**Renamed Dec 18:** these files are now `rx_budget_variance.sas`, `rx_price_volume_mix.sas`, `rx_drug_contributors.sas` and `rx_category_summary_reference.sas`. Only the names and the first comment line changed; the rows above record the tests under the old names.
+
 **MCP tools seen in this session:** `execute_sas_code`, `submit_batch_job`, `get_job_status`, `get_job_log`, `cancel_job`, `list_jobs`, `reset_compute_session`, `query_data`, `list_compute_contexts`, `list_compute_libraries`, `list_compute_tables`, `get_compute_table_data`, `list_cas_servers`, `list_caslibs`, `list_castables`, `get_castable_info`, `get_castable_columns`, `get_castable_data`, `list_files`, `upload_file`, `download_file`, `find_folder`, `promote_table_to_memory`, `upload_data`, `upload_inline_data`, `score_data`, and others for reports, models, decisions and the catalog.
 
 ### 4.1 Approved-version check
