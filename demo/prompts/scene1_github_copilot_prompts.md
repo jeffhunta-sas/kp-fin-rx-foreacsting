@@ -29,7 +29,7 @@ Explain the method (fixed order: volume, then mix, then price), show the three e
 show the SAS reconciliation checks, and list the PVM exceptions. Do not assign any unexplained amount to mix.
 ```
 
-**Expected:** GLP1 volume +$2,976,946.14, mix −$41,088.16, price +$480,581.30, summing to +$3,416,439.29. Report total: volume +$1,092,791.97, mix −$543,014.60, price +$394,556.43. Three exceptions with **assigned (not observed)** prices: the GLP-1 Agent E entrant, the Oncology Agent C exit and the Oncology Agent D zero quantity. All checks PASS.
+**Expected:** GLP1 volume +$2,976,946.14, mix −$41,088.15, price +$480,581.30, summing to +$3,416,439.29 (data 1.1.0; with 1.0.0 data, mix shows −$41,088.16 because of cent rounding). Report total: volume +$1,092,791.97, mix −$543,014.60, price +$394,556.43. Three exceptions with **assigned (not observed)** prices: the GLP-1 Agent E entrant, the Oncology Agent C exit and the Oncology Agent D zero quantity. All checks PASS.
 
 ## Prompt 3: drug drill-down (about 4 minutes)
 
@@ -39,7 +39,7 @@ Use the validated contributor routine: send demo/approved/scene1_step3_contribut
 Show the numbers, say which prices were assigned by convention rather than observed, and show how the drugs reconcile to the category.
 ```
 
-**Expected:** Agent A pen +$2,325,678.09 (volume +$1,364,953.02, mix +$913,109.96, price +$47,615.12); Agent B pen +$781,441.70; Agent E pen +$420,051.11 (new product: budget price **assigned** at $1,150.8250, all of it mix); GPI-14 roll-up checks PASS.
+**Expected (data 1.1.0):** 7 NDCs in 5 GPI-14s. Top NDC is the Agent A pen 3-pen carton, +$3,051,466.80 (volume +$409,439.82, mix +$2,614,649.32, price +$27,377.66), while the Agent A single pen is −$725,788.71 (mix −$1,701,539.36): members moved from single pens to cartons. Agent A GPI-14 rolls up to +$2,325,678.09 (volume +$1,364,953.02, mix +$913,109.96, price +$47,615.11). Agent B GPI-14 +$781,441.70 (single pen +$507,338.60, carton +$274,103.10; both priced +$86.87 per fill). Agent E pen +$420,051.11 (new product: budget price **assigned** at $1,150.8250, all of it mix). GPI-14 roll-up checks PASS.
 
 ## Prompt 4 (optional): reviewed exploratory query (about 2 minutes)
 

@@ -21,12 +21,15 @@
             with "00" and NDCs with labeler "00000", which are not
             assigned to real products. Drug labels start with "Syn".
             Dollar amounts are synthetic and are not KP results.
+            1.1.0: two GLP-1 GPI-14s are split into two NDC packages
+            (section 6). The split uses no random draws, so every total
+            and every other product's rows are the same as in 1.0.0.
 ============================================================================*/
 
 %global kprx_gen_outlib kprx_seed kprx_version kprx_hist_start kprx_n_months
         kprx_budget_year;
 %if %length(&kprx_gen_outlib) = 0 %then %do; %let kprx_gen_outlib = kprx; %end;
-%let kprx_version     = KPRX-SYN-1.0.0;
+%let kprx_version     = KPRX-SYN-1.1.0;
 %let kprx_seed        = 20261217;
 %let kprx_hist_start  = 01DEC2021;   /* first history month                */
 %let kprx_n_months    = 60;          /* Dec 2021 - Nov 2026                */
@@ -322,13 +325,98 @@ data work._kprx_budget;
 run;
 
 /*----------------------------------------------------------------------------
-  6. Canonical drug x month x scenario table
+  6. Package splits: some GPI-14s are sold as two NDC packages
+     The parent NDC's quantity and spend are split between the parent NDC
+     and a second package NDC with a fixed share (no random draws), so drug,
+     GPI-14, category and monthly totals, and every other product's rows,
+     are unchanged. Both packages carry the parent's price per 30-day fill.
+       pkg_share_start : second package's share of fills up to Dec 2025
+       pkg_share_step  : added to that share each month from Jan 2026
+                         (actual rows only; capped at 0.9)
+     The budget uses the Dec 2025 share for every 2026 month (no hindsight),
+     so a share shift in 2026 shows up as NDC-level mix inside the GPI-14.
+     The package's RX_DRUG_MASTER row copies the parent's generator
+     parameters; only NDC and label differ.
 ----------------------------------------------------------------------------*/
+data work._kprx_pkg_spec;
+  infile datalines dlm='|' dsd truncover;
+  length parent_ndc new_ndc $11 new_label $40;
+  input parent_ndc $ new_ndc $ new_label $ pkg_share_start pkg_share_step;
+datalines;
+00000110101|00000110102|Syn GLP-1 Agent A pen 3-pen carton|0.30|0.025
+00000120101|00000120102|Syn GLP-1 Agent B pen 3-pen carton|0.35|0
+;
+run;
+
+/*--- Canonical drug x month x scenario rows, with package splits applied */
 data work._kprx_dm;
   length scenario $8 source_version $16;
+  if _n_ = 1 then do;
+    if 0 then set work._kprx_pkg_spec;
+    declare hash pk(dataset: 'work._kprx_pkg_spec');
+    pk.defineKey('parent_ndc');
+    pk.defineData('new_ndc', 'new_label', 'pkg_share_start', 'pkg_share_step');
+    pk.defineDone();
+  end;
   set work._kprx_actual work._kprx_budget;
   source_version = "&kprx_version";
+  parent_ndc = ndc;
+  if pk.find() ne 0 then output;
+  else do;
+    if scenario = 'budget' then pkg_share = pkg_share_start;
+    else pkg_share = min(0.9, pkg_share_start
+                     + pkg_share_step * max(0, intck('month', '01DEC2025'd, month)));
+    q_all = quantity;
+    s_all = spend;
+    q_new = round(q_all * pkg_share);
+    if q_all > 0 then s_new = round(s_all * q_new / q_all, 0.01);
+    else s_new = 0;
+    /* parent package keeps the remainder */
+    quantity = q_all - q_new;
+    spend    = round(s_all - s_new, 0.01);
+    if quantity > 0 then unit_price = spend / quantity;
+    else unit_price = .;
+    output;
+    /* second package */
+    ndc        = new_ndc;
+    drug_label = new_label;
+    quantity   = q_new;
+    spend      = s_new;
+    if quantity > 0 then unit_price = spend / quantity;
+    else unit_price = .;
+    output;
+  end;
+  drop parent_ndc new_ndc new_label pkg_share_start pkg_share_step pkg_share
+       q_all s_all q_new s_new;
 run;
+
+/*--- Add the package NDCs to the drug master (after all random draws) */
+proc sql;
+  create table work._kprx_pkg_master as
+  select m.*, s.new_ndc, s.new_label
+  from &kprx_gen_outlib..rx_drug_master as m
+       inner join work._kprx_pkg_spec as s
+       on m.ndc = s.parent_ndc;
+quit;
+
+data work._kprx_pkg_master;
+  set work._kprx_pkg_master;
+  ndc        = new_ndc;
+  drug_label = new_label;
+  drop new_ndc new_label;
+run;
+
+data &kprx_gen_outlib..rx_drug_master;
+  set &kprx_gen_outlib..rx_drug_master work._kprx_pkg_master;
+run;
+
+proc sort data=&kprx_gen_outlib..rx_drug_master;
+  by product_no ndc;
+run;
+
+/*----------------------------------------------------------------------------
+  7. Canonical drug x month x scenario table
+----------------------------------------------------------------------------*/
 
 proc sort data=work._kprx_dm
           out=&kprx_gen_outlib..rx_drug_month(drop=product_no category_id);
@@ -350,7 +438,7 @@ data &kprx_gen_outlib..rx_drug_month;
 run;
 
 /*----------------------------------------------------------------------------
-  7. Scene 3 monthly history: target summed from the canonical actual rows
+  8. Scene 3 monthly history: target summed from the canonical actual rows
 ----------------------------------------------------------------------------*/
 proc sql;
   create table work._kprx_hist as
@@ -382,7 +470,7 @@ data &kprx_gen_outlib..rx_monthly_history;
 run;
 
 /*----------------------------------------------------------------------------
-  8. Reproducibility digest: row counts, totals and an MD5 chain over every
+  9. Reproducibility digest: row counts, totals and an MD5 chain over every
      row of each output table (sorted by its key)
 ----------------------------------------------------------------------------*/
 %macro _kprx_digest(tbl, keys, vars);

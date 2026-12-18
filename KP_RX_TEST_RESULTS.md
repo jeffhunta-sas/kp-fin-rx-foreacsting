@@ -4,7 +4,7 @@
 **Tester:** Claude Code, running SAS through the SAS MCP Server connection that Claude Code uses (server name `jehunt-06`)
 **Environment:** SAS Viya 4, `SYSVLONG=V.04.00M0P070626`, Linux compute server. Licensed: SAS/ETS, SAS High-Performance Forecasting, SAS Visual Forecasting procedures.
 **Code version tested:** branch `claude/kp-rx-build`. Tests were first run at commit `156ccd0`. The final full build, after the approved-version check was added, ran at commit `98c8a6fbf036abbf2c1b7c8ab3f06e9b8d697a34`. Every test ran by `%include`-ing the files from that commit's GitHub raw URL, so the code that ran is the committed code. All numbers below are identical at both commits.
-**Data version:** `KPRX-SYN-1.0.0` (synthetic)
+**Data version:** `KPRX-SYN-1.0.0` (synthetic). Sections 1-8 describe 1.0.0. Generator 1.1.0 (two GLP-1 NDC packages) was tested on December 18, 2026 in a WORK library only: see section 10.
 
 > **Reading this file:** "Verified" means SAS actually executed it here and the check passed. "Prepared, not tested" means the asset exists but nobody has run it in the target tool yet. Nothing in the second group should be described as working.
 
@@ -255,3 +255,43 @@ No MCP tool creates or runs a Visual Forecasting project, and this build did not
 6. The live call files read the programs from the Viya clone. **Tested 2026-12-18**: the three Scene 1 call files, run as saved in `@repos/kp-fin-rx-forecasting` (branch `claude/kp-rx-build`, commit `ca4a652`), each reported "Approved code version: KPRX Scene 1 v1.0 (tested 2026-12-17) (CONFIRMED)". All 5 digests matched, including the recomputed `run_spending_investigation.sas` digest. The gate was PASS and SYSCC was 0. Step 3 passed 17/17 checks. Totals were identical to the December 17 run: total delta +$944,333.80, and GLP1 V/M/P +2,976,946.14 / -41,088.16 / +480,581.30. If any approved program changes, recompute and update `demo/approved/approved_versions.txt`, or the investigation will (correctly) refuse to run.
 7. Demo tables live in Jeff's SAS home folder (`~/kp_rx_demo/data`), not in Git. Rebuild with `sas/run_full_build.sas` (about 1 minute).
 8. The version check is a guard against forgetting to pull and against accidental edits. It is not tamper-proof: someone could edit a program and the approved list together, but that edit would be visible in Git.
+
+## 10. Generator 1.1.0: extra GLP-1 NDC packages (tested in WORK, December 18, 2026)
+
+**What changed:** `generate_pharmacy_data.sas` version `KPRX-SYN-1.1.0` splits the Agent A pen and Agent B pen rows into a single-pen NDC and a 3-pen carton NDC (same GPI-14, same price per fill), so the GLP-1 drill-down shows NDCs inside a GPI-14. No approved Scene 1 program changed, so `approved_versions.txt` is unchanged.
+
+**How it was tested:** the edited generator was sent as code text through `execute_sas_code` (section header comments trimmed, logic identical) into the WORK library, with the stored 1.0.0 tables in KPRX opened read-only for comparison. The approved Scene 1 investigation then ran from the Viya clone with `inlib=work outlib=work`. KPRX was not changed. Log: no ERROR or WARNING lines. One "missing values were generated" note comes from unchanged 1.0.0 code (`ifn` evaluates both branches).
+
+| Test | Expected | Observed | Result |
+|---|---|---|---|
+| Rows of all other products identical to 1.0.0 (PROC COMPARE, exact) | 0 | 0 | PASS |
+| Row count of other products, 1.0.0 vs 1.1.0 | 1,979 | 1,979 | PASS |
+| Split parent rows matched (2 products × 72 months) | 144 | 144 | PASS |
+| Every parent row split into exactly 2 packages | 0 failures | 0 | PASS |
+| Package quantities add to the 1.0.0 parent quantity | 0 failures | 0 | PASS |
+| Package spend adds to the 1.0.0 parent spend (within $0.005) | 0 failures | 0 | PASS |
+| Scene 3 history spend and members identical to 1.0.0 | 0 failures, 60 months | 0, 60 | PASS |
+| Unique scenario × month × NDC | 0 | 0 | PASS |
+| No missing or negative quantity or spend | 0 | 0 | PASS |
+| Spend = quantity × unit price (within $0.005) | 0 | 0 | PASS |
+| Zero-quantity rows have spend 0 and no price | 0 | 0 | PASS |
+| Every NDC is in RX_DRUG_MASTER | 0 | 0 | PASS |
+| Budgeted NDCs = NDCs dispensed Dec 2025 | 0 | 0 | PASS |
+| RX_DRUG_MASTER rows | 33 | 33 | PASS |
+| RX_DRUG_MONTH rows | 2,267 | 2,267 | PASS |
+| GLP-1 GPI-14s with 2 NDCs | 2 | 2 | PASS |
+
+**Approved Scene 1 investigation on 1.1.0 data:** CONFIRMED, gate PASS, 17/17 checks. Total, category variance, category volume and price, report total and the 3 PVM exceptions are identical to 1.0.0. Two figures move by one cent from rounding when the price per fill is split across packages: GLP1 mix −$41,088.15 (was −$41,088.16) and Agent A GPI-14 price +$47,615.11 (was +$47,615.12).
+
+| NDC | Drug | $ change | Volume | Mix | Price |
+|---|---|---:|---:|---:|---:|
+| 00000110102 | Agent A pen 3-pen carton | +3,051,466.80 | +409,439.82 | +2,614,649.32 | +27,377.66 |
+| 00000110101 | Agent A pen | −725,788.71 | +955,513.19 | −1,701,539.36 | +20,237.45 |
+| 00000120101 | Agent B pen | +507,338.60 | +750,799.39 | −517,183.10 | +273,722.31 |
+| 00000150101 | Agent E pen (budget price assigned) | +420,051.11 | 0.00 | +420,051.11 | 0.00 |
+| 00000120102 | Agent B pen 3-pen carton | +274,103.10 | +404,159.13 | −277,471.69 | +147,415.66 |
+| 00000140101 | Agent D daily | −118,362.00 | +144,345.84 | −258,213.71 | −4,494.13 |
+| 00000130101 | Agent C oral | +7,630.39 | +312,688.76 | −321,380.72 | +16,322.35 |
+| | **GLP-1 total** | **+3,416,439.29** | **+2,976,946.14** | **−41,088.15** | **+480,581.30** |
+
+**Not yet done:** `run_full_build.sas` has not been re-run with 1.1.0, so the KPRX tables, `demo/results/*.csv`, the data acceptance tests (including the rerun determinism test), `validate_analysis.sas`, the Scene 2 regression and the Scene 3 tests have not run on 1.1.0. Scene 3 should be unaffected because its monthly target is identical, but that is untested.

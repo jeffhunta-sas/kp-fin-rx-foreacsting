@@ -31,7 +31,7 @@ Status key: ✅ tested by Claude Code on Dec 17 · 🔲 to be done or rehearsed 
 | 0-2 | Say the data is synthetic and the comparator is a **synthetic drug-level budget**. | — | — |
 | 2-5 | Prompt 1 (`demo/prompts/scene1_github_copilot_prompts.md`). **Read the SAS code**, approve it. | Approved version CONFIRMED; +$944,333.80 (+2.08%); GLP1 rank 1; gate PASS | A: no MCP tools |
 | 5-9 | Prompt 2: PVM. Approve. | GLP1 V +$2.98M, M −$0.04M, P +$0.48M; 3 exceptions with **assigned** prices | B: call fails or slow |
-| 9-13 | Prompt 3: GLP-1 drill-down. Optional prompt 4 (exploratory query). | Agent A pen +$2.33M; Agent E entrant +$0.42M (mix) | B |
+| 9-13 | Prompt 3: GLP-1 drill-down. Optional prompt 4 (exploratory query). | Agent A pen GPI-14 +$2.33M (3-pen carton +$3.05M, single pen −$0.73M); Agent E entrant +$0.42M (mix) | B |
 | 13-15 | Prompt 5: summary. Show the checks table and the gate. | 17 checks PASS | — |
 
 **Fallback A: Copilot cannot use SAS MCP.** Say "switching to our backup client". In Claude Code, ask it to send the same `demo/approved/` files with `execute_sas_code`. This path was tested end to end on Dec 17.
