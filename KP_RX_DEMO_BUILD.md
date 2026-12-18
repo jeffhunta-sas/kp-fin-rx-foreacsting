@@ -121,12 +121,13 @@ Run the generator twice and compare stable digests/row values, schema, counts, m
 
 ### 5.2 Live conversational investigation (prompts to rehearse)
 
-- **Start:** “Using our outpatient pharmacy data, compare actual spending with our **drug-level budget** for [month]. Use our approved SAS budget variance program. Show me the code before you run it and wait for my approval. Then show the total dollar and percent variance, the categories ranked by contribution, and the validation gate.”
-- **Follow-up:** “For the leading contributing category, run our approved price-volume-mix program. Show me the code before you run it. Explain the method, show its three effects and the SAS reconciliation checks, and report exceptions rather than assigning a residual to mix.”
-- **Drill-down:** “Which GPI-14/NDC products contributed most to the spending difference and to each effect? Use our approved drug contributors program. Show me the code before you run it. Show the numbers and how they reconcile to the category.”
-
-The prompts name no MCP tool or file: `.github/copilot-instructions.md` maps “approved budget variance program”, “approved price-volume-mix program” and “approved drug contributors program” to `demo/approved/rx_budget_variance.sas`, `rx_price_volume_mix.sas` and `rx_drug_contributors.sas`. The exact presenter wording is in `demo/prompts/scene1_github_copilot_prompts.md`.
+- **Start:** “Using our outpatient pharmacy data, compare actual spending with our **drug-level budget** for [month]. Use our approved SAS budget variance program. Show me the code before you run it and wait for my approval. Then show the total dollar and percent variance, the categories ranked by contribution, and whether the SAS checks passed.”
+- **Follow-up (price, volume, mix and products in one call):** “For the category with the largest difference, run our approved price-volume-mix and drug contributors program. Show me the code before you run it. Then tell me in plain language how much came from volume, mix and price, the top three products, and whether the SAS checks passed.”
 - **Optional simple generated query:** “Draft a reviewed SAS category summary for the selected month without changing the validated decomposition. Show all code and wait for approval before executing it.”
+
+Decided 2026-12-18: the demo's message is that SAS works with agents and makes the analyst's job easier, so the price-volume-mix method and exception rules are not explained live. The SAS programs still enforce every rule in this section; they are kept for questions (Q&A backup in the prompts file).
+
+The prompts name no MCP tool or file: `.github/copilot-instructions.md` maps “approved budget variance program” to `demo/approved/rx_budget_variance.sas`, “approved price-volume-mix and drug contributors program” to `rx_drug_contributors.sas`, and “approved price-volume-mix program” on its own to `rx_price_volume_mix.sas`. The exact presenter wording is in `demo/prompts/scene1_github_copilot_prompts.md`.
 
 Execution flow: approve -> run on SAS -> inspect status/log -> retrieve computed tables **and separate PVM exceptions** -> check cross-scene actual-spend and PVM validation pass -> explain results with precise units and attribution boundaries -> save **exact approved SAS source, parameters and outputs** for Scene 2. If the SAS check fails, narrate the exception, not a fabricated answer.
 

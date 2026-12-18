@@ -2,7 +2,9 @@
 
 **Status:** The SAS calls behind these prompts were tested through the SAS MCP Server with **Claude Code** as the client (see `KP_RX_TEST_RESULTS.md` §4). **They have not been tested with GitHub Copilot.** Rehearse them in VS Code before January 6 (`KP_RX_DEMO_RUNBOOK.md` §2).
 
-**How the calls work:** The prompts use plain business language. `.github/copilot-instructions.md` maps each phrase to a file ("approved budget variance program" → `rx_budget_variance.sas`, and so on), so the presenter never types a tool or file name. GitHub Copilot calls the MCP tool `execute_sas_code` and sends the text of one file from `demo/approved/`, about 10 lines. That file tells SAS to load the approved investigation program **saved in the Viya project folder** and run one step. Before running, SAS confirms the program matches the approved, tested version; the output title says `(CONFIRMED)`. Copilot does not write the price-volume-mix code.
+**Focus (decided 2026-12-18):** Scene 1 shows that an agent can run approved SAS programs safely and make the analyst's job easier. KP named price, volume and mix as a use case for agents, so it stays in the demo. The **method and its rules are not walked through live**: Copilot reports the three effects in plain language, says the checks passed, and adds one sentence that the split is not a cause. Method detail is in the Q&A backup at the end of this file.
+
+**How the calls work:** The prompts use plain business language. `.github/copilot-instructions.md` maps each phrase to a file ("approved budget variance program" → `rx_budget_variance.sas`, and so on), so the presenter never types a tool or file name. GitHub Copilot calls the MCP tool `execute_sas_code` and sends the text of one file from `demo/approved/`, about 10 lines. That file tells SAS to load the approved investigation program **saved in the Viya project folder** and run it. Before running, SAS confirms the program matches the approved, tested version; the output title says `(CONFIRMED)`. Copilot does not write the price-volume-mix code.
 
 **Approval:** Before each call, the presenter reads the SAS text Copilot is about to send and clicks VS Code's tool-confirmation button. Expected behaviour, still to be verified: VS Code shows the tool name and its input and waits for **Continue**. Do not turn on auto-approve for this demo.
 
@@ -13,7 +15,7 @@
 ```
 Using our outpatient pharmacy data, compare actual spending with our drug-level budget for November 2026.
 Use our approved SAS budget variance program. Show me the code before you run it and wait for my approval.
-Then show the total dollar and percent variance, the categories ranked by contribution, and the validation gate.
+Then show the total dollar and percent variance, the categories ranked by contribution, and whether the SAS checks passed.
 ```
 
 **What to check before approving:** the code Copilot shows should be `demo/approved/rx_budget_variance.sas`, about 10 lines, starting `/* Pharmacy budget variance: total and by drug category`. If it is longer, or Copilot wrote its own SAS, reject it and re-prompt: "Use the approved program in demo/approved/rx_budget_variance.sas, unchanged." Talk track: "It's running our approved program, and SAS confirms the version before it calculates anything."
@@ -22,27 +24,22 @@ Then show the total dollar and percent variance, the categories ranked by contri
 
 **Talk track check:** Copilot should call this a difference from the budget. It should not call it an overrun "caused by" anything yet.
 
-## Prompt 2: price, volume, mix (about 4 minutes)
+## Prompt 2: price, volume, mix and products (about 5 minutes)
 
 ```
-For the leading contributing category, run our approved price-volume-mix program. Show me the code before you run it.
-Explain the method (fixed order: volume, then mix, then price), show the three effects for that category and the report total,
-show the SAS reconciliation checks, and list the PVM exceptions. Do not assign any unexplained amount to mix.
+For the category with the largest difference, run our approved price-volume-mix and drug contributors program. Show me the code before you run it.
+Then tell me in plain language how much came from volume, mix and price, the top three products, and whether the SAS checks passed.
 ```
 
-**Expected:** GLP1 volume +$2,976,946.14, mix −$41,088.15, price +$480,581.30, summing to +$3,416,439.29 (data 1.1.1 and 1.1.2; with 1.0.0 data, mix shows −$41,088.16 because of cent rounding). Report total: volume +$1,092,791.97, mix −$543,014.60, price +$394,556.43. Three exceptions with **assigned (not observed)** prices: the GLP-1 Agent E entrant, the Oncology Agent C exit and the Oncology Agent D zero quantity. All checks PASS.
+**What to check before approving:** the code should be `demo/approved/rx_drug_contributors.sas`, about 10 lines, starting `/* Pharmacy budget variance: top GPI-14 and NDC drug contributors in GLP-1`. This one call runs all three steps (variance, price-volume-mix, products). Re-prompt if needed: "Use the approved program in demo/approved/rx_drug_contributors.sas, unchanged."
 
-## Prompt 3: drug drill-down (about 4 minutes)
+**Expected (data 1.1.1 and 1.1.2):** gate PASS, **17 checks PASS**. GLP-1 difference +$3,416,439.29: volume **+$2,976,946.14**, mix **−$41,088.15**, price **+$480,581.30**. Top three products by size of difference: Agent A pen 3-pen carton **+$3,051,466.80**, Agent A single pen **−$725,788.71**, Agent B pen **+$507,338.60**. A good answer is short: three effects, three products, checks passed, and one sentence that this splits the difference but does not say why it happened.
 
-```
-Which GPI-14 and NDC products contributed most to the GLP-1 difference and to each effect?
-Use our approved drug contributors program. Show me the code before you run it.
-Show the numbers, say which prices were assigned by convention rather than observed, and show how the drugs reconcile to the category.
-```
+**Talk track:** "That's the price, volume and mix breakdown you described as a use case for agents. I asked in one sentence; SAS ran the approved calculation and checked its own work."
 
-**Expected (data 1.1.1 and 1.1.2):** 7 NDCs in 5 GPI-14s. Top NDC is the Agent A pen 3-pen carton, +$3,051,466.80 (volume +$409,439.82, mix +$2,614,649.32, price +$27,377.66), while the Agent A single pen is −$725,788.71 (mix −$1,701,539.36): members moved from single pens to cartons. Agent A GPI-14 rolls up to +$2,325,678.09 (volume +$1,364,953.02, mix +$913,109.96, price +$47,615.11). Agent B GPI-14 +$781,441.70 (single pen +$507,338.60, carton +$274,103.10; both priced +$86.87 per fill). Agent E pen +$420,051.11 (new product: budget price **assigned** at $1,150.8250, all of it mix). GPI-14 roll-up checks PASS.
+**If Copilot launches into the method or the exception rules:** let it finish or say "keep it short", then move on. Do not explain the formulas live; use the Q&A backup if someone asks.
 
-## Prompt 4 (optional): reviewed exploratory query (about 2 minutes)
+## Prompt 3 (optional): reviewed exploratory query (about 2 minutes)
 
 ```
 Draft a simple SAS PROC SQL summary of November 2026 budget and actual spend by category from KPRX.RX_DRUG_MONTH, without changing the validated decomposition.
@@ -51,13 +48,24 @@ Show me all the code and wait for my approval before running it. After it runs, 
 
 Review the drafted code against `demo/approved/rx_category_summary_reference.sas` (the tested reference version) before approving. **Expected:** every category difference matches the validated routine exactly.
 
-## Prompt 5: close (about 1 minute)
+## Prompt 4: close (about 1 minute)
 
 ```
-Summarise what SAS calculated, what the checks prove, and what they do not prove. Keep it to five bullets.
+In three bullets: what I asked, what SAS ran and checked, and what I would have had to do by hand without this.
 ```
 
-**Must include:** the figures come from SAS, not the AI. The effects are an order-dependent arithmetic split, not causes. Assigned prices are conventions. (The presenter, not Copilot, says the data is synthetic.)
+**Must include:** the figures come from SAS, not the AI, and SAS confirmed the approved version and passed its checks. The third bullet is the "makes life easier" moment: the presenter adds what the analyst's manual process looks like today, from the discovery notes. (The presenter, not Copilot, says the data is synthetic.)
+
+---
+
+## Q&A backup (not shown live)
+
+Use these only if someone asks. Saved results from the tested run are in `demo/results/`.
+
+- **How is the split done?** In a fixed order: volume (change in total units at budget mix and prices), then mix (change in each drug's share, at budget prices), then price (change in cost per unit). The three parts add up exactly to each drug's difference, so nothing is left over. A different order would give different amounts; it is arithmetic, not a cause. Code: `sas/analyze_spending_drivers.sas`, header comment.
+- **What about new or dropped drugs?** A drug with no budget line (GLP-1 Agent E pen, +$420,051.11) has no budget price, so SAS assigns its actual price to the budget side by a set rule; all of its difference shows as mix. Dropped drugs (Oncology Agents C and D, −$1,917,933.26 together) get the reverse rule. SAS flags these as **assigned, not observed** prices and lists them in `demo/results/pvm_exceptions.csv`.
+- **What do the checks prove?** That the parts add up to the totals, the totals match actual minus budget, and no observed price was replaced by an assigned one. They do not prove the budget is right or say why spending changed.
+- **Can I see just the category split?** Say "run our approved price-volume-mix program" (`demo/approved/rx_price_volume_mix.sas`). It prints all seven categories, the report total (volume +$1,092,791.97, mix −$543,014.60, price +$394,556.43), the exceptions summary and 14 checks.
 
 ---
 
@@ -65,8 +73,8 @@ Summarise what SAS calculated, what the checks prove, and what they do not prove
 
 | Symptom | Action |
 |---|---|
-| Copilot does not see the SAS MCP tools | Switch to the Claude Code fallback (runbook §4) or show the saved output in `demo/results/`, labelled as prepared. |
-| Copilot does not find the approved program, or writes its own SAS | Reject the call. Re-prompt with the file name: "Use the approved program in demo/approved/rx_budget_variance.sas, unchanged." (Step 2: `rx_price_volume_mix.sas`; step 3: `rx_drug_contributors.sas`.) |
+| Copilot does not see the SAS MCP tools | Switch to the Claude Code fallback (runbook §2, Fallback A) or show the saved output in `demo/results/`, labelled as prepared. |
+| Copilot does not find the approved program, or writes its own SAS | Reject the call. Re-prompt with the file name: "Use the approved program in demo/approved/rx_budget_variance.sas, unchanged." (Prompt 2: `rx_drug_contributors.sas`.) |
 | Copilot rewrites or summarises the SAS before sending it | Reject the call. Re-prompt: "send the file contents exactly, unchanged". |
 | Gate shows FAIL | Narrate the failed checks. **Do not explain the numbers.** (This is the designed behaviour.) |
-| Call is slow (more than 60 seconds) | Run `rx_drug_contributors.sas` once. It prints all three steps. |
+| Call is slow (more than 60 seconds) | Show the saved results in `demo/results/`, labelled as prepared (runbook §2, Fallback B). |

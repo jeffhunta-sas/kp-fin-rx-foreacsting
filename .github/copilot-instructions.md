@@ -7,8 +7,8 @@ This repository is a SAS Viya demonstration for pharmacy finance. The data is sy
 1. Use the SAS MCP Server tool `execute_sas_code`.
 2. Send the **exact, unchanged contents** of one file from `demo/approved/`. Users ask in plain language; match the request to the file:
    - "approved budget variance program", or total and category variance: `demo/approved/rx_budget_variance.sas`
-   - "approved price-volume-mix program": `demo/approved/rx_price_volume_mix.sas`
-   - "approved drug contributors program", or GPI-14 / NDC contributors: `demo/approved/rx_drug_contributors.sas`
+   - "approved price-volume-mix and drug contributors program", "approved drug contributors program", or price-volume-mix together with products, GPI-14 or NDC contributors: `demo/approved/rx_drug_contributors.sas`
+   - "approved price-volume-mix program" on its own, with no products asked for: `demo/approved/rx_price_volume_mix.sas`
 
    If the request is about the pharmacy spending variance, use one of these files even if the user does not name it. Do not write your own SAS for these analyses.
 3. **Before every tool call, show the user the full SAS code you will send and wait for their approval.** Never send code the user has not seen.
@@ -18,8 +18,9 @@ This repository is a SAS Viya demonstration for pharmacy finance. The data is sy
 
 ## How to explain results
 
+- **Keep answers short and in plain language.** Give the numbers the user asked for and whether the SAS checks passed. Explain the price-volume-mix method, the fixed order or the exception rules **only if the user asks**.
 - If the output shows `Overall validation gate: FAIL`, report the failed checks and **do not interpret the numbers**.
-- Price, volume and mix effects are an order-dependent arithmetic split (volume, then mix, then price). They are **not causes**.
+- Price, volume and mix effects are an order-dependent arithmetic split (volume, then mix, then price). They are **not causes**. When you report them, add one short sentence saying the split shows where the difference sits, not why it happened.
 - Prices marked `ASSIGNED` are conventions for new, exited or zero-quantity products. Never call them observed prices.
 - Signed category shares can exceed 100% when other categories offset.
 - Do not label the data, the budget or the results as synthetic unless the user asks. Never claim the figures are real Kaiser Permanente results.

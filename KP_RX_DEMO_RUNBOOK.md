@@ -26,13 +26,15 @@ Status key: ✅ tested by Claude Code on Dec 17 · 🔲 to be done or rehearsed 
 
 **How to explain it to the audience:** "The approved investigation program is saved in our Viya project. Copilot asks SAS to run it. Before running, SAS checks that the program is exactly the version we tested; if anyone had changed it, it would refuse."
 
+**Focus:** the message is that SAS works with agents and makes the analyst's job easier. Price, volume and mix stay in (KP named it as a use case for agents), but **do not walk through the method or the exception rules live**. One sentence is enough: "This shows where the difference sits, not why it happened." Method questions go to the Q&A backup at the end of the prompts file.
+
 | Min | Action | Expected evidence | Fallback point |
 |---|---|---|---|
 | 0-2 | Say the data is synthetic and the comparator is a **synthetic drug-level budget**. | — | — |
 | 2-5 | Prompt 1 (`demo/prompts/scene1_github_copilot_prompts.md`). **Read the SAS code**, approve it. | Approved version CONFIRMED; +$944,333.80 (+2.08%); GLP1 rank 1; gate PASS | A: no MCP tools |
-| 5-9 | Prompt 2: PVM. Approve. | GLP1 V +$2.98M, M −$0.04M, P +$0.48M; 3 exceptions with **assigned** prices | B: call fails or slow |
-| 9-13 | Prompt 3: GLP-1 drill-down. Optional prompt 4 (exploratory query). | Agent A pen GPI-14 +$2.33M (3-pen carton +$3.05M, single pen −$0.73M); Agent E entrant +$0.42M (mix) | B |
-| 13-15 | Prompt 5: summary. Show the checks table and the gate. | 17 checks PASS | — |
+| 5-10 | Prompt 2: price, volume, mix and top products in one call. Approve. | GLP1 volume +$2.98M, mix −$0.04M, price +$0.48M; top products Agent A 3-pen carton +$3.05M, Agent A single pen −$0.73M, Agent B pen +$0.51M; 17 checks PASS | B: call fails or slow |
+| 10-12 | Optional prompt 3 (exploratory query). | category differences match `KPRX.VAR_CATEGORY` | skip if short of time |
+| 12-15 | Prompt 4: close. Add what the analyst's manual process looks like today. | three bullets; figures credited to SAS | — |
 
 **Fallback A: Copilot cannot use SAS MCP.** Say "switching to our backup client". In Claude Code, ask it to send the same `demo/approved/` files with `execute_sas_code`. This path was tested end to end on Dec 17.
 **Fallback B: SAS is unavailable or slow.** Open `demo/results/` (`var_category.csv`, `pvm_category.csv`, `pvm_exceptions.csv`, `contrib_ndc.csv`, `inv_checks.csv`) and say: **"These are saved outputs from the tested run on December 17, not a live run."**
@@ -68,7 +70,8 @@ Follow `visual-forecasting/VF_SETUP_GUIDE.md` §6. Do not run pipelines live.
 |---|---|
 | The gate says FAIL in Scene 1 | Narrate the failed checks; that is the safeguard working. Do not explain the numbers. |
 | Copilot paraphrases the SAS code before sending | Reject the call and re-prompt "send the file contents exactly". |
-| Scene 1 runs past 15 minutes | Skip optional prompt 4. |
+| Scene 1 runs past 15 minutes | Skip optional prompt 3. |
+| Copilot starts explaining the price-volume-mix method or exception rules | Say "keep it short" and move on. Use the Q&A backup in the prompts file only if someone asks. |
 | Scene 2 runs long | Skip the rollback talk; the test output already shows it. |
 | Any number on screen differs from the expected values here | Stop and check `inv_checks` / the gate. The data may have been rebuilt from a different commit. |
 | Output says "investigation NOT run" / version not confirmed | The Viya copy differs from the approved version: usually a missed pull or an unsaved edit. Pull in SAS Studio and rerun. If that's not possible live, narrate it as the safeguard working, then use Fallback B. |
