@@ -41,7 +41,7 @@ Status key: ✅ tested by Claude Code on Dec 17 · 🔲 to be done or rehearsed 
 
 | Min | Action | Expected | Fallback |
 |---|---|---|---|
-| 0-1 | Open `sas/run_spending_investigation.sas` from the Viya clone. Say this is the same saved program Scene 1 just ran, and point to the Scene 1 output title. | title ends `Approved code version: KPRX Scene 1 v1.0 (tested 2026-12-17) (CONFIRMED)` | — |
+| 0-1 | Open `sas/run_spending_investigation.sas` from the Viya clone. Say this is the same saved program Scene 1 just ran, and point to the Scene 1 output title. | title ends `Approved code version: KPRX Scene 1 v1.1 (tested 2026-12-18) (CONFIRMED)` | — |
 | 1-4 | Viya Copilot Prompt 1, explain (`demo/prompts/scene2_viya_copilot_prompts.md`). Correct any wrong statement. | mentions fixed order, conventions, gate | C |
 | 4-7 | Open `calculate_variances.sas`. Prompt 2, enhancement. **Review** the change. Save it as `calculate_variances_copilot.sas`. | additions only; divides by total variance; zero-total branch | D |
 | 7-9 | Run `validate_scene2_enhancement.sas` with `kprx_s2_patch` set to the new file. | 14 / 14 PASS; GLP1 361.78% | D |

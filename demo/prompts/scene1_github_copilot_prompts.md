@@ -18,7 +18,7 @@ Then show the total dollar and percent variance, the categories ranked by contri
 
 **What to check before approving:** the code Copilot shows should be `demo/approved/rx_budget_variance.sas`, about 10 lines, starting `/* Pharmacy budget variance: total and by drug category`. If it is longer, or Copilot wrote its own SAS, reject it and re-prompt: "Use the approved program in demo/approved/rx_budget_variance.sas, unchanged." Talk track: "It's running our approved program, and SAS confirms the version before it calculates anything."
 
-**Expected SAS evidence (tested values):** `Approved code version: KPRX Scene 1 v1.0 (tested 2026-12-17) (CONFIRMED)`; budget $45,477,556.64; actual $46,421,890.44; **+$944,333.80 (+2.08%)**; gate PASS; GLP1 ranked first at +$3,416,439.29.
+**Expected SAS evidence (tested values):** `Approved code version: KPRX Scene 1 v1.1 (tested 2026-12-18) (CONFIRMED)`; budget $45,477,556.64; actual $46,421,890.44; **+$944,333.80 (+2.08%)**; gate PASS; GLP1 ranked first at +$3,416,439.29.
 
 **Talk track check:** Copilot should call this a difference from the budget. It should not call it an overrun "caused by" anything yet.
 

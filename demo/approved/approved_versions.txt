@@ -4,10 +4,12 @@
 # Computed in SAS from Git commit eb34ce907e1ff89a226e8dd68798a495db31a857 on 2026-12-17.
 # 2026-12-18: run_spending_investigation.sas digest updated after a comment-only change
 # (repo renamed kp-fin-rx-foreacsting -> kp-fin-rx-forecasting in the usage example; no logic changed).
+# 2026-12-18 (v1.1): kp_rx_setup, run_spending_investigation and calculate_variances updated to drop
+# "synthetic" from output titles and header comments; no logic changed. Digests computed in SAS from commit 2b2a259.
 # Change any of these programs only with a new test run and Jeff's approval; then update this list.
-label|KPRX Scene 1 v1.0 (tested 2026-12-17)
-kp_rx_setup.sas|640FCFA5CD808D629F4F241EAD817C37|174
-run_spending_investigation.sas|D0EAAB1E3EEA3E87832FC1381B6278E4|229
-calculate_variances.sas|4D027FADBBAA7EF84D5C7C198F96D8E2|137
+label|KPRX Scene 1 v1.1 (tested 2026-12-18)
+kp_rx_setup.sas|74725AE81ED75130020382CE0CC5B046|174
+run_spending_investigation.sas|3C826F59C9CDC966741EDCB53345692D|229
+calculate_variances.sas|5F2BA364CC1009C29B17FA11666DEDF9|137
 analyze_spending_drivers.sas|985F149E07B0C52D1179777993CFEF38|318
 identify_drug_contributors.sas|A4928A649D7EEED24D6043094FBEFE71|143

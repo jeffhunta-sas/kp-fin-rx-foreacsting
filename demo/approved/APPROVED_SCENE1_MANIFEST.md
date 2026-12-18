@@ -7,7 +7,7 @@
 The approved programs are **saved in the Viya project folder**, the Git clone at `/mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-forecasting`. Each live call file in this folder tells SAS to load the investigation from there and run one step. Scene 2 opens the same files in SAS Studio, so both scenes use one saved program.
 
 Before it runs, the coordinator compares each program on disk with the approved list in [`approved_versions.txt`](approved_versions.txt):
-- **They match:** the output title says `Approved code version: KPRX Scene 1 v1.0 (tested 2026-12-17) (CONFIRMED)`.
+- **They match:** the output title says `Approved code version: KPRX Scene 1 v1.1 (tested 2026-12-18) (CONFIRMED)`.
 - **Any program differs, or the list is missing:** the investigation **refuses to run**. It prints which file differs and nothing else.
 
 The comparison ignores line endings and indentation, so a Windows-edited copy still matches. Any other change, even one added statement, is rejected (tested; see `KP_RX_TEST_RESULTS.md` §4.1).
