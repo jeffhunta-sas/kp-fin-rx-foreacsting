@@ -50,6 +50,8 @@ These were computed in SAS from Git commit `eb34ce907e1ff89a226e8dd68798a495db31
 
 On 2026-12-18 these files were renamed from `scene1_step1_variance.sas`, `scene1_step2_pvm.sas`, `scene1_step3_contributors.sas` and `scene1_optional_category_summary.sas` so the demo shows realistic program names. Only the file names and the first comment line changed. The call files are not in the approved list, so the digests above are unchanged. The Dec 17–18 tests in the table were run under the old names.
 
+Later on 2026-12-18, `rx_drug_contributors.sas` gained a final block that prints the GPI-14 roll-up table (`KPRX.CONTRIB_GPI14`) the approved programs already build, but only when the overall gate is PASS. It reads that table and calculates nothing. The approved programs and their digests are unchanged. Tested from the Viya clone: CONFIRMED, gate PASS, 17/17 checks, GPI-14 table printed (Agent A +$2,325,678.09, Agent B +$781,441.70, Agent E +$420,051.11).
+
 Claude Code only reads the Viya `@repos` folder through SAS; it never edits it or runs Git there.
 
 Known-good outputs are in `demo/results/` (`var_*.csv`, `pvm_*.csv`, `contrib_ndc.csv`, `inv_checks.csv`).

@@ -28,12 +28,19 @@ Then show the total dollar and percent variance, the categories ranked by contri
 
 ```
 For the category with the largest difference, run our approved price-volume-mix and drug contributors program. Show me the code before you run it.
-Then tell me in plain language how much came from volume, mix and price, the top three products, and whether the SAS checks passed.
+Then tell me in plain language how much came from volume, mix and price, the top three drugs by GPI-14 and the NDC products behind them, and whether the SAS checks passed.
 ```
 
-**What to check before approving:** the code should be `demo/approved/rx_drug_contributors.sas`, about 10 lines, starting `/* Pharmacy budget variance: top GPI-14 and NDC drug contributors in GLP-1`. This one call runs all three steps (variance, price-volume-mix, products). Re-prompt if needed: "Use the approved program in demo/approved/rx_drug_contributors.sas, unchanged."
+**What to check before approving:** the code should be `demo/approved/rx_drug_contributors.sas`, about 20 lines, starting `/* Pharmacy budget variance: top GPI-14 and NDC drug contributors in GLP-1`. This one call runs all three steps (variance, price-volume-mix, products). Its last block prints the GPI-14 roll-up that the approved program builds, only when every check passes. Re-prompt if needed: "Use the approved program in demo/approved/rx_drug_contributors.sas, unchanged."
 
-**Expected (data 1.1.1 and 1.1.2):** gate PASS, **17 checks PASS**. GLP-1 difference +$3,416,439.29: volume **+$2,976,946.14**, mix **−$41,088.15**, price **+$480,581.30**. Top three products by size of difference: Agent A pen 3-pen carton **+$3,051,466.80**, Agent A single pen **−$725,788.71**, Agent B pen **+$507,338.60**. A good answer is short: three effects, three products, checks passed, and one sentence that this splits the difference but does not say why it happened.
+**Expected (data 1.1.1 and 1.1.2):** gate PASS, **17 checks PASS**. GLP-1 difference +$3,416,439.29: volume **+$2,976,946.14**, mix **−$41,088.15**, price **+$480,581.30**.
+
+Top three drugs (GPI-14), from the last table in the output:
+- Agent A pen **+$2,325,678.09** (2 NDCs: 3-pen carton +$3,051,466.80, single pen −$725,788.71)
+- Agent B pen **+$781,441.70** (2 NDCs: single pen +$507,338.60, 3-pen carton +$274,103.10; price +$421,137.97)
+- Agent E pen **+$420,051.11** (1 NDC; new product with no budget line, price **assigned**, all of it mix)
+
+A good answer is short: three effects, three drugs with their products, checks passed, and one sentence that this splits the difference but does not say why it happened. Copilot should take the GPI-14 totals from the SAS table, not add up NDC rows itself.
 
 **Talk track:** "That's the price, volume and mix breakdown you described as a use case for agents. I asked in one sentence; SAS ran the approved calculation and checked its own work."
 

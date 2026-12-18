@@ -32,7 +32,7 @@ Status key: ✅ tested by Claude Code on Dec 17 · 🔲 to be done or rehearsed 
 |---|---|---|---|
 | 0-2 | Say the data is synthetic and the comparator is a **synthetic drug-level budget**. | — | — |
 | 2-5 | Prompt 1 (`demo/prompts/scene1_github_copilot_prompts.md`). **Read the SAS code**, approve it. | Approved version CONFIRMED; +$944,333.80 (+2.08%); GLP1 rank 1; gate PASS | A: no MCP tools |
-| 5-10 | Prompt 2: price, volume, mix and top products in one call. Approve. | GLP1 volume +$2.98M, mix −$0.04M, price +$0.48M; top products Agent A 3-pen carton +$3.05M, Agent A single pen −$0.73M, Agent B pen +$0.51M; 17 checks PASS | B: call fails or slow |
+| 5-10 | Prompt 2: price, volume, mix and top products in one call. Approve. | GLP1 volume +$2.98M, mix −$0.04M, price +$0.48M; top GPI-14 drugs Agent A pen +$2.33M (3-pen carton +$3.05M, single pen −$0.73M), Agent B pen +$0.78M, Agent E pen +$0.42M (new, assigned price); 17 checks PASS | B: call fails or slow |
 | 10-12 | Optional prompt 3 (exploratory query). | category differences match `KPRX.VAR_CATEGORY` | skip if short of time |
 | 12-15 | Prompt 4: close. Add what the analyst's manual process looks like today. | three bullets; figures credited to SAS | — |
 

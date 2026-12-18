@@ -122,7 +122,7 @@ Run the generator twice and compare stable digests/row values, schema, counts, m
 ### 5.2 Live conversational investigation (prompts to rehearse)
 
 - **Start:** “Using our outpatient pharmacy data, compare actual spending with our **drug-level budget** for [month]. Use our approved SAS budget variance program. Show me the code before you run it and wait for my approval. Then show the total dollar and percent variance, the categories ranked by contribution, and whether the SAS checks passed.”
-- **Follow-up (price, volume, mix and products in one call):** “For the category with the largest difference, run our approved price-volume-mix and drug contributors program. Show me the code before you run it. Then tell me in plain language how much came from volume, mix and price, the top three products, and whether the SAS checks passed.”
+- **Follow-up (price, volume, mix and products in one call):** “For the category with the largest difference, run our approved price-volume-mix and drug contributors program. Show me the code before you run it. Then tell me in plain language how much came from volume, mix and price, the top three drugs by GPI-14 and the NDC products behind them, and whether the SAS checks passed.”
 - **Optional simple generated query:** “Draft a reviewed SAS category summary for the selected month without changing the validated decomposition. Show all code and wait for approval before executing it.”
 
 Decided 2026-12-18: the demo's message is that SAS works with agents and makes the analyst's job easier, so the price-volume-mix method and exception rules are not explained live. The SAS programs still enforce every rule in this section; they are kept for questions (Q&A backup in the prompts file).
