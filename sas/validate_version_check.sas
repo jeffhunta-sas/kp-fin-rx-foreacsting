@@ -3,7 +3,8 @@
   Purpose : Test the approved-version check used by the Scene 1 coordinator.
             Copies the five Scene 1 programs and the approved list from
             &kprx_src into a temporary folder in the SAS WORK area, then:
-              1. unchanged copy                      -> CONFIRMED
+              1. unchanged copy                      -> CONFIRMED, and the
+                                                        investigation runs with gate PASS
               2. Windows line endings + indentation  -> still CONFIRMED
               3. one real code change                -> NOT_CONFIRMED and the
                                                         investigation refuses to run
@@ -16,7 +17,7 @@
             never changed.
 ============================================================================*/
 
-%global kprx_ver_status vc_src_orig vc_tmp vc_s1 vc_s2 vc_s3 vc_s4 vc_gate3 vc_ran3;
+%global kprx_ver_status vc_src_orig vc_tmp vc_s1 vc_s2 vc_s3 vc_s4 vc_gate1 vc_gate3 vc_ran3;
 %let kprx_ver_status = FAIL;
 %let vc_src_orig = &kprx_src;
 %let vc_tmp = %sysfunc(pathname(work))/kpvc;
@@ -72,11 +73,15 @@ run;
   %end;
 %mend _vc_copy_all;
 
-/* 1. unchanged copy */
+/* 1. unchanged copy, loaded from a folder (as from the Viya Git clone) and run */
 %_vc_copy_all()
 %let kprx_src = &vc_tmp/sas;
-%kprx_verify_approved()
+%kprx_include(run_spending_investigation.sas)
 %let vc_s1 = &kprx_approved_status;
+ods exclude all;
+%kprx_run_investigation(month=2026-11, comparator=budget, step=ALL, inlib=kprx, outlib=work)
+ods exclude none;
+%let vc_gate1 = &kprx_inv_status;
 
 /* 2. line endings and indentation only */
 %_vc_copy_all(crlf=YES)
@@ -108,6 +113,8 @@ data kprx.validation_version;
   run_datetime = put(datetime(), datetime20.); code_source = symget('kprx_src');
   test_id = 'unchanged_copy_confirmed'; description = 'Exact copy of the approved programs';
   expected = 'CONFIRMED'; observed = "&vc_s1"; result = ifc(expected = observed, 'PASS', 'FAIL'); output;
+  test_id = 'folder_copy_runs_and_passes'; description = 'Coordinator loaded from the folder copy runs step=ALL with gate PASS';
+  expected = 'PASS'; observed = "&vc_gate1"; result = ifc(expected = observed, 'PASS', 'FAIL'); output;
   test_id = 'line_endings_indent_confirmed'; description = 'Same code with CRLF line endings and extra indentation';
   expected = 'CONFIRMED'; observed = "&vc_s2"; result = ifc(expected = observed, 'PASS', 'FAIL'); output;
   test_id = 'code_change_rejected'; description = 'One added statement in analyze_spending_drivers.sas';
