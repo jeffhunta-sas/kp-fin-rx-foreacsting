@@ -1,10 +1,10 @@
 # KP Pharmacy Finance Demo: Synthetic Data Dictionary
 
-**Generator:** `sas/generate_pharmacy_data.sas`, version `KPRX-SYN-1.1.1`, seed `20261217`
+**Generator:** `sas/generate_pharmacy_data.sas`, version `KPRX-1.1.2`, seed `20261217`
 **Status:** 1.0.0 built and validated on December 17, 2026. 1.1.1 (two GLP-1 NDC packages added) built and validated on December 18, 2026 (see `KP_RX_TEST_RESULTS.md`, section 10)
 **Storage:** SAS library `KPRX` = `<SAS home>/kp_rx_demo/data` on the Viya compute server (not in Git). Rebuild any time by submitting `sas/run_full_build_job.sas`, which runs the setup and then `sas/run_full_build.sas`.
 
-**All data is synthetic.** No KP data, PHI or real product data is used. Product codes are invented: every GPI code starts with `00` and every NDC uses labeler `00000`, which are not assigned to real products. Every drug label starts with `Syn`. Dollar amounts are not KP figures.
+**All data is synthetic.** No KP data, PHI or real product data is used. Product codes are invented: every GPI code starts with `00` and every NDC uses labeler `00000`, which are not assigned to real products. Drug labels use placeholder names (Agent A, Biologic B and so on). Since 1.1.2, labels, column labels and the version string no longer carry a "Syn" or "synthetic" tag, so on-screen output stays clean; the presenter states that the data is synthetic. Dollar amounts are not KP figures.
 
 ---
 
@@ -23,9 +23,9 @@
 
 - **Unique key** of `RX_DRUG_MONTH`: `scenario` + `month` + `ndc` (tested: 0 duplicates).
 - **Hierarchy:** `category_code` → `gpi10` → `gpi14` → `ndc`. Three GPI-14s have two NDCs each, so GPI-14 and NDC views differ:
-  - Syn Immunology Biologic A: pen and syringe (separate generated products).
-  - Syn GLP-1 Agent A pen: single-pen NDC `00000110101` and 3-pen carton NDC `00000110102`.
-  - Syn GLP-1 Agent B pen: single-pen NDC `00000120101` and 3-pen carton NDC `00000120102`.
+  - Immunology Biologic A: pen and syringe (separate generated products).
+  - GLP-1 Agent A pen: single-pen NDC `00000110101` and 3-pen carton NDC `00000110102`.
+  - GLP-1 Agent B pen: single-pen NDC `00000120101` and 3-pen carton NDC `00000120102`.
 - **GLP-1 package splits (added in 1.1.x):** after all random draws, the generated Agent A and Agent B pen rows are split between the two packages with a fixed share, so every drug, GPI-14, category and monthly total is the same as in 1.0.0. Both packages have the same price per 30-day fill. Agent A's carton share is 30% through Dec 2025 and rises 2.5 points a month in 2026 (57.5% in Nov 2026); the budget keeps the Dec 2025 share of 30%. Agent B's carton share is 35% throughout. The carton rows in `RX_DRUG_MASTER` copy the parent's generator parameters; only NDC and label differ. The Scene 3 target (`RX_MONTHLY_HISTORY.actual_spend`) is summed from the rows **before** the split, so it is bit-for-bit the 1.0.0 target; it still equals the sum of the `RX_DRUG_MONTH` actual rows within $0.005 (tested every month). Summing the split rows instead changed Scene 3's input selection (see the test results, section 10.2).
 - **Quantity unit:** `RX30`, meaning 30-day-equivalent fills. Every category uses this one unit, so quantities add up within a category (tested).
 - **Currency:** US dollars. Each row's spend is rounded to cents. Unit prices are derived, never stored independently.
@@ -38,7 +38,7 @@
 | `month` / `month_key` | date / `YYYY-MM` | First day of the month. |
 | `category_code`, `category` | char | Seven therapeutic groupings (GLP1, INSUL, ONCO, IMMU, CARD, RESP, BEHV). |
 | `gpi10`, `gpi14`, `ndc` | char | Synthetic identifiers (see above). |
-| `drug_label` | char | Synthetic label, for example "Syn GLP-1 Agent A pen". |
+| `drug_label` | char | Placeholder drug name, for example "GLP-1 Agent A pen". |
 | `unit` | char | `RX30`. |
 | `quantity` | num | 30-day-equivalent fills dispensed (0 allowed; never negative or missing). |
 | `spend` | num | USD paid amount, rounded to cents. 0 when quantity is 0. |
@@ -69,13 +69,13 @@ spend    = round(quantity × price, 0.01)
 
 | Event | Product(s) | What happens |
 |---|---|---|
-| `ACCEL` | Syn GLP-1 Agent A pen | Extra 2.5% per month utilization growth from Jan 2026 (a demand surge not in the budget). |
-| `PRICE_JUL26` | Syn GLP-1 Agent B pen | Price +6% from Jul 2026. |
-| `RAMP6` | Syn GLP-1 Agent E pen | **New product** launched Jul 2026 (not budgeted), ramping up over 6 months. |
-| `PRICE_CUT26` | Syn Basal Insulin A | Price cut 30% from Jan 2026 (budget assumed +2%). |
-| `BIOSIM_LOSS` / `RAMP18` | Syn Immunology Biologic A (2 NDCs) / Biosimilar A1 | Biosimilar launched Mar 2025 and takes up to 45% of the brand over 18 months. |
-| exit | Syn Oral Oncology Agent C | **Last dispensed Aug 2026**: no actual rows from Sep 2026, but still in the budget. |
-| zero quantity | Syn Oral Oncology Agent D | Row recorded for Nov 2026 with **quantity 0** (a shortage). |
+| `ACCEL` | GLP-1 Agent A pen | Extra 2.5% per month utilization growth from Jan 2026 (a demand surge not in the budget). |
+| `PRICE_JUL26` | GLP-1 Agent B pen | Price +6% from Jul 2026. |
+| `RAMP6` | GLP-1 Agent E pen | **New product** launched Jul 2026 (not budgeted), ramping up over 6 months. |
+| `PRICE_CUT26` | Basal Insulin A | Price cut 30% from Jan 2026 (budget assumed +2%). |
+| `BIOSIM_LOSS` / `RAMP18` | Immunology Biologic A (2 NDCs) / Biosimilar A1 | Biosimilar launched Mar 2025 and takes up to 45% of the brand over 18 months. |
+| exit | Oral Oncology Agent C | **Last dispensed Aug 2026**: no actual rows from Sep 2026, but still in the budget. |
+| zero quantity | Oral Oncology Agent D | Row recorded for Nov 2026 with **quantity 0** (a shortage). |
 
 ## 4. How the synthetic budget is built (Scene 1 comparator)
 

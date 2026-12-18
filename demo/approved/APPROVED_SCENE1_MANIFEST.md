@@ -18,13 +18,15 @@ The check covers the files on disk when the coordinator is loaded. Scene 2 delib
 
 | File | Content digest (MD5 chain, see list) | Lines |
 |---|---|---:|
-| `sas/kp_rx_setup.sas` | `640FCFA5CD808D629F4F241EAD817C37` | 174 |
-| `sas/run_spending_investigation.sas` (coordinator) | `D0EAAB1E3EEA3E87832FC1381B6278E4` | 229 |
-| `sas/calculate_variances.sas` (Scene 2 edit target) | `4D027FADBBAA7EF84D5C7C198F96D8E2` | 137 |
+| `sas/kp_rx_setup.sas` | `74725AE81ED75130020382CE0CC5B046` | 174 |
+| `sas/run_spending_investigation.sas` (coordinator) | `3C826F59C9CDC966741EDCB53345692D` | 229 |
+| `sas/calculate_variances.sas` (Scene 2 edit target) | `5F2BA364CC1009C29B17FA11666DEDF9` | 137 |
 | `sas/analyze_spending_drivers.sas` (PVM) | `985F149E07B0C52D1179777993CFEF38` | 318 |
 | `sas/identify_drug_contributors.sas` | `A4928A649D7EEED24D6043094FBEFE71` | 143 |
 
 These were computed in SAS from Git commit `eb34ce907e1ff89a226e8dd68798a495db31a857`. The full build at commit `98c8a6f` confirmed them. On 2026-12-18 the GitHub repo was renamed (typo fix: `kp-fin-rx-forecasting`). That changed one comment line in `run_spending_investigation.sas`, so its digest was recomputed with a local copy of the same MD5-chain calculation. That copy reproduced all five SAS digests exactly before the edit. No program logic changed. On 2026-12-18 SAS confirmed the new digest: all three Scene 1 call files reported CONFIRMED when run from the Viya clone at commit `ca4a652`.
+
+**v1.1 (2026-12-18):** at the presenter's request, "synthetic" was removed from output titles, column labels and on-screen header comments (the talk track covers it). Three programs changed, comments and title text only: `kp_rx_setup.sas`, `run_spending_investigation.sas` and `calculate_variances.sas`. Their digests were recomputed in SAS from commit `2b2a259` (the two unchanged programs reproduced their old digests). Full build from commit `cf9af49`: all 6 stages PASS, SYSCC 0, and every exported result is identical to 1.1.1 apart from the label text.
 
 ## Approved parameters
 

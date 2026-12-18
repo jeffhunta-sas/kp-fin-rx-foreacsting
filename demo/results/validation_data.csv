@@ -10,7 +10,7 @@ no_missing_or_negative,0,0,PASS
 spend_equals_quantity_x_price,0,0,PASS
 zero_quantity_rows_consistent,0,0,PASS
 one_unit_per_category,0,0,PASS
-synthetic_identifiers,0,0,PASS
+reserved_identifiers,0,0,PASS
 ndc_in_drug_master,0,0,PASS
 budget_uses_only_dec2025_products,0,0,PASS
 member_shares_sum_to_one,0,0,PASS
