@@ -4,6 +4,7 @@
               1. canonical synthetic data           generate_pharmacy_data.sas
               2. data acceptance tests              validate_demo_data.sas
               3. Scene 1 financial tests            validate_analysis.sas
+                 approved-version check tests       validate_version_check.sas
               4. Scene 1 approved investigation     run_spending_investigation.sas
               5. Scene 2 enhancement regression     validate_scene2_enhancement.sas
               6. Scene 3 inputs, ESM, ARIMAX, tests prepare_forecast_inputs.sas,
@@ -24,6 +25,7 @@
 %kprx_include(generate_pharmacy_data.sas)
 %kprx_include(validate_demo_data.sas)
 %kprx_include(validate_analysis.sas)
+%kprx_include(validate_version_check.sas)
 %kprx_run_investigation(month=2026-11, comparator=budget, category=AUTO, top_n=10)
 %kprx_include(validate_scene2_enhancement.sas)
 %kprx_include(prepare_forecast_inputs.sas)
@@ -37,6 +39,7 @@ data kprx.build_status;
   code_source = symget('kprx_src');
   stage = 'validate_demo_data';          status = "&kprx_data_status";     output;
   stage = 'validate_analysis';           status = "&kprx_validate_status"; output;
+  stage = 'validate_version_check';      status = "&kprx_ver_status";      output;
   stage = 'scene1_investigation_gate';   status = "&kprx_inv_status";      output;
   stage = 'validate_scene2_enhancement'; status = "&kprx_s2_status";       output;
   stage = 'validate_forecast_results';   status = "&kprx_fc_status";       output;

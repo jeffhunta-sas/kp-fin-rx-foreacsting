@@ -20,15 +20,22 @@
             &outlib..INV_CHECKS   all checks from this run
             &outlib..INV_STATUS   one row: parameters, statuses, overall gate
             &outlib..INV_RUN_LOG  appended history of runs
-  Usage   : %let kprx_src = <folder or pinned GitHub raw URL>/sas;
-            %include "<same location>/kp_rx_setup.sas";   (or filename url)
+  Usage   : %let kprx_src = /mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-foreacsting/sas;
+            %include "&kprx_src/kp_rx_setup.sas";
             %kprx_include(run_spending_investigation.sas)
             %kprx_run_investigation(month=2026-11, comparator=budget)
+            (kprx_src may also be a pinned GitHub raw URL prefix ending in /sas)
+  Version : When this file is loaded it checks that the five Scene 1
+            programs match demo/approved/approved_versions.txt. If they do
+            not, the investigation refuses to run (require_approved=YES).
   Notes   : Synthetic data only. PVM components are order-dependent
             arithmetic attribution (volume, then mix, then price), not
             causes. Conventionally assigned prices are never shown as
             observed. If the gate is FAIL, no explanation is printed.
 ============================================================================*/
+
+/* Confirm the programs on disk are the approved, tested version */
+%kprx_verify_approved()
 
 /* Load the validated routines (open code, so each file is compiled before use) */
 %kprx_include(calculate_variances.sas)
@@ -37,7 +44,7 @@
 
 %macro kprx_run_investigation(month=2026-11, comparator=budget, category=AUTO,
                               top_n=10, step=ALL, inlib=kprx, outlib=kprx,
-                              tol=0.005);
+                              tol=0.005, require_approved=YES);
   %global kprx_inv_status kprx_inv_category kprx_var_status kprx_pvm_status kprx_contrib_status;
   %local mdt run_ts selcat;
   %let kprx_inv_status = FAIL;
@@ -60,6 +67,15 @@
   %let mdt = %sysfunc(inputn(&month.-01, yymmdd10.));
   %let run_ts = %sysfunc(datetime(), datetime20.);
 
+  /*--- Approved-version gate */
+  %if %upcase(&require_approved) = YES and &kprx_approved_status ne CONFIRMED %then %do;
+    title1 'KP Rx synthetic demo: investigation NOT run';
+    title2 'The programs do not match the approved, tested version (see version check below).';
+    proc print data=work.kprx_version_check noobs; run;
+    title;
+    %put ERROR: KPRX: investigation refused because the approved version was not confirmed.;
+    %return;
+  %end;
 
   %let kprx_pvm_status = NOT_RUN;
   %let kprx_contrib_status = NOT_RUN;
@@ -155,8 +171,10 @@
 
   data &outlib..inv_status;
     length run_datetime $20 month_key $7 comparator $16 step $8 category $5
-           variance_status pvm_status contrib_status overall_gate $24 code_source $200;
+           variance_status pvm_status contrib_status overall_gate $24 code_source $200
+           approved_version $40 approved_status $16;
     run_datetime = "&run_ts"; month_key = "&month"; comparator = "&comparator";
+    approved_version = "&kprx_approved_label"; approved_status = "&kprx_approved_status";
     step = "&step"; category = "&selcat";
     variance_status = "&kprx_var_status"; pvm_status = "&kprx_pvm_status";
     contrib_status = "&kprx_contrib_status"; overall_gate = "&kprx_inv_status";
@@ -166,7 +184,7 @@
 
   /*--- Report */
   title1 "KP Rx synthetic demo: actual vs &comparator, &month (step=&step)";
-  title2 "Overall validation gate: &kprx_inv_status";
+  title2 "Overall validation gate: &kprx_inv_status   |   Approved code version: &kprx_approved_label (&kprx_approved_status)";
   %if &kprx_inv_status = FAIL %then %do;
     title3 'VALIDATION FAILED: results must not be interpreted. Failed checks below.';
     proc print data=&outlib..inv_checks noobs; where result = 'FAIL'; run;
