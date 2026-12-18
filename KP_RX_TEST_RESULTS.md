@@ -3,7 +3,7 @@
 **Test date:** December 17, 2026
 **Tester:** Claude Code, running SAS through the SAS MCP Server connection that Claude Code uses (server name `jehunt-06`)
 **Environment:** SAS Viya 4, `SYSVLONG=V.04.00M0P070626`, Linux compute server. Licensed: SAS/ETS, SAS High-Performance Forecasting, SAS Visual Forecasting procedures.
-**Code version tested:** Git commit `156ccd071551ef2cd22ce186ae6d3612829637c6` on branch `claude/kp-rx-build`. Every test ran by `%include`-ing the files from that commit's GitHub raw URL, so the code that ran is the committed code.
+**Code version tested:** branch `claude/kp-rx-build`. Tests were first run at commit `156ccd0`. The final full build, after the approved-version check was added, ran at commit `98c8a6fbf036abbf2c1b7c8ab3f06e9b8d697a34`. Every test ran by `%include`-ing the files from that commit's GitHub raw URL, so the code that ran is the committed code. All numbers below are identical at both commits.
 **Data version:** `KPRX-SYN-1.0.0` (synthetic)
 
 > **Reading this file:** "Verified" means SAS actually executed it here and the check passed. "Prepared, not tested" means the asset exists but nobody has run it in the target tool yet. Nothing in the second group should be described as working.
@@ -14,19 +14,24 @@
 
 | Area | Result | Evidence |
 |---|---|---|
-| Full rebuild from an empty library (`run_full_build.sas`) | **PASS**, all 5 stages | `demo/results/build_status.csv` |
+| Full rebuild from an empty library (`run_full_build.sas`) | **PASS**, all 6 stages | `demo/results/build_status.csv` |
+| Approved-version check (`validate_version_check.sas`) | **7 / 7 PASS** | section 4.1 |
 | Data acceptance (`validate_demo_data.sas`) | **17 / 17 PASS** | `demo/results/validation_data.csv` |
 | Scene 1 financial tests (`validate_analysis.sas`) | **152 / 152 PASS** | `demo/results/validation_analysis.csv` |
 | Scene 1 approved investigation, Nov 2026 vs budget | **Gate PASS**, 17 / 17 checks | `demo/results/inv_checks.csv` |
 | Scene 1 live calls through MCP (steps 1-3 + optional query) | **Ran in fresh sessions through Claude Code's MCP connection** | section 4 |
 | Scene 2 enhancement regression (`validate_scene2_enhancement.sas`) | **14 / 14 PASS** | `demo/results/validation_scene2.csv` |
 | Scene 3 forecast tests (`validate_forecast_results.sas`) | **9 / 9 PASS** | `demo/results/validation_forecast.csv` |
-| Scene 3 code reference experiment (ESM + 15 ARIMAX variants × 4 origins) | **Ran.** 2 of 60 ARIMAX runs had convergence warnings | `demo/results/s3_comparison.csv`, `s3_model_log.csv` |
+| Scene 3 code reference experiment (ESM + 15 ARIMAX variants Ãƒâ€” 4 origins) | **Ran.** 2 of 60 ARIMAX runs had convergence warnings | `demo/results/s3_comparison.csv`, `s3_model_log.csv` |
 | GitHub Copilot as MCP client | **Not tested**: needs Jeff in VS Code | section 5 |
 | SAS Viya Copilot | **Not tested**: needs Jeff in SAS Studio | section 6 |
 | SAS Visual Forecasting project | **Not created**: needs the VF UI | section 7 |
 
-The log of a full build contains exactly two expected `ERROR:` lines. Both read "investigation gate FAIL" and come from the deliberate failure fixtures (cases 8 and 11) in `validate_analysis.sas`. It also has four `WARNING:` lines, all about ARIMA convergence (section 7.3). There are no other errors or warnings.
+The log of a full build contains exactly five expected `ERROR:` lines, all from deliberate failure tests:
+- two read "investigation gate FAIL", from fixture cases 8 and 11 in `validate_analysis.sas`
+- three read "Approved version NOT confirmed" or "investigation refused", from the changed-code and missing-list cases in `validate_version_check.sas`
+
+ It also has four `WARNING:` lines, all about ARIMA convergence (section 7.3). There are no other errors or warnings.
 
 ---
 
@@ -34,15 +39,15 @@ The log of a full build contains exactly two expected `ERROR:` lines. Both read 
 
 | Test | Expected | Observed | Result |
 |---|---|---|---|
-| Rerun determinism, `RX_DRUG_MONTH` MD5 digest (two fresh runs + stored copy) | identical | `ACD6E9170A9785016A4E62C3A5E90A2A` ×3 | PASS |
+| Rerun determinism, `RX_DRUG_MONTH` MD5 digest (two fresh runs + stored copy) | identical | `ACD6E9170A9785016A4E62C3A5E90A2A` Ãƒâ€”3 | PASS |
 | PROC COMPARE rerun vs rerun, rerun vs stored | SYSINFO 0 0 | 0 0 | PASS |
-| `RX_MEMBER_MONTH` / `RX_MONTHLY_HISTORY` digests | identical | `8E9998…F731` / `FD36DE…03A7A4` | PASS |
-| Duplicate scenario × month × NDC keys | 0 | 0 | PASS |
+| `RX_MEMBER_MONTH` / `RX_MONTHLY_HISTORY` digests | identical | `8E9998Ã¢â‚¬Â¦F731` / `FD36DEÃ¢â‚¬Â¦03A7A4` | PASS |
+| Duplicate scenario Ãƒâ€” month Ãƒâ€” NDC keys | 0 | 0 | PASS |
 | Actual months / budget months | 60 (2021-12 to 2026-11) / 12 (2026-01 to 2026-12) | same | PASS |
-| Spend = quantity × unit price (quantity > 0) | 0 violations | 0 | PASS |
+| Spend = quantity Ãƒâ€” unit price (quantity > 0) | 0 violations | 0 | PASS |
 | Zero-quantity rows have spend 0 and missing price | 0 violations | 0 | PASS |
 | One dispensing unit per category | 0 violations | 0 | PASS |
-| Synthetic identifiers only (`00…` GPI, `00000` labeler) | 0 violations | 0 | PASS |
+| Synthetic identifiers only (`00Ã¢â‚¬Â¦` GPI, `00000` labeler) | 0 violations | 0 | PASS |
 | Budget products = products dispensed Dec 2025 (no hindsight) | 0 extra | 0 | PASS |
 | Shares add to 1 | 0 violations | 0 | PASS |
 | **Scene 1 drug rows = category sums = Scene 3 target, every month** | 60 PASS | 60 PASS (max gap 0.000) | PASS |
@@ -57,14 +62,14 @@ The log of a full build contains exactly two expected `ERROR:` lines. Both read 
 
 | Rank | Category | Difference | Volume | Mix | Price |
 |---:|---|---:|---:|---:|---:|
-| 1 | GLP1 | +$3,416,439.29 | +$2,976,946.14 | −$41,088.16 | +$480,581.30 |
-| 2 | ONCO | −$1,966,263.58 | −$2,466,401.25 | +$530,390.59 | −$30,252.92 |
-| 3 | IMMU | −$780,149.27 | +$202,987.65 | −$973,524.77 | −$9,612.15 |
+| 1 | GLP1 | +$3,416,439.29 | +$2,976,946.14 | Ã¢Ë†â€™$41,088.16 | +$480,581.30 |
+| 2 | ONCO | Ã¢Ë†â€™$1,966,263.58 | Ã¢Ë†â€™$2,466,401.25 | +$530,390.59 | Ã¢Ë†â€™$30,252.92 |
+| 3 | IMMU | Ã¢Ë†â€™$780,149.27 | +$202,987.65 | Ã¢Ë†â€™$973,524.77 | Ã¢Ë†â€™$9,612.15 |
 | 4 | CARD | +$526,282.33 | +$92,035.97 | +$87,186.00 | +$347,060.36 |
-| 5 | INSUL | −$332,680.05 | +$62,692.74 | +$5,331.97 | −$400,704.76 |
-| 6 | RESP | +$108,977.08 | +$211,339.29 | −$94,272.77 | −$8,089.44 |
-| 7 | BEHV | −$28,272.00 | +$13,191.43 | −$57,037.46 | +$15,574.03 |
-| | **Report total** (sum of categories) | **+$944,333.80** | **+$1,092,791.97** | **−$543,014.60** | **+$394,556.43** |
+| 5 | INSUL | Ã¢Ë†â€™$332,680.05 | +$62,692.74 | +$5,331.97 | Ã¢Ë†â€™$400,704.76 |
+| 6 | RESP | +$108,977.08 | +$211,339.29 | Ã¢Ë†â€™$94,272.77 | Ã¢Ë†â€™$8,089.44 |
+| 7 | BEHV | Ã¢Ë†â€™$28,272.00 | +$13,191.43 | Ã¢Ë†â€™$57,037.46 | +$15,574.03 |
+| | **Report total** (sum of categories) | **+$944,333.80** | **+$1,092,791.97** | **Ã¢Ë†â€™$543,014.60** | **+$394,556.43** |
 
 All 7 categories were decomposable. Volume + mix + price equals the difference at drug, category and total level; the largest gap is below 0.000001 dollars.
 
@@ -73,35 +78,37 @@ All 7 categories were decomposable. Volume + mix + price equals the difference a
 | Reason | Product | Assigned price (NOT observed) | Affected spend | Contribution |
 |---|---|---:|---:|---:|
 | ENTRANT_NO_BASELINE | Syn GLP-1 Agent E pen | budget side := $1,150.8250 | $420,051.11 | +$420,051.11 (all mix) |
-| EXIT_NO_ACTUAL | Syn Oral Oncology Agent C | actual side := $14,442.7160 | $1,242,073.58 | −$1,242,073.58 |
-| ZERO_QTY_ACTUAL | Syn Oral Oncology Agent D | actual side := $12,752.0694 | $675,859.68 | −$675,859.68 |
+| EXIT_NO_ACTUAL | Syn Oral Oncology Agent C | actual side := $14,442.7160 | $1,242,073.58 | Ã¢Ë†â€™$1,242,073.58 |
+| ZERO_QTY_ACTUAL | Syn Oral Oncology Agent D | actual side := $12,752.0694 | $675,859.68 | Ã¢Ë†â€™$675,859.68 |
 
-Top GLP-1 contributors by NDC: Agent A pen +$2,325,678.09; Agent B pen +$781,441.70; Agent E pen (new) +$420,051.11; Agent D daily −$118,362.00; Agent C oral +$7,630.39.
+Top GLP-1 contributors by NDC: Agent A pen +$2,325,678.09; Agent B pen +$781,441.70; Agent E pen (new) +$420,051.11; Agent D daily Ã¢Ë†â€™$118,362.00; Agent C oral +$7,630.39.
 
 ### 3.2 Independent fixture tests (expected values calculated by hand)
 
 | Case | Scenario | Expected (category) | Result |
 |---|---|---|---|
-| 1 | Pure price | Δ 200 = V 0 + M 0 + P 200 | PASS |
-| 2 | Pure volume | Δ 400 = V 400 | PASS |
-| 3 | Pure mix | Δ 500 = M 500 | PASS |
-| 4 | Combined | Δ 670 = V 266.667 + M 233.333 + P 170; drug A −10, drug B +680 | PASS |
-| 5 | Entrant and exit | Δ 500 = M 500; entrant p0 assigned 40, exit p1 assigned 30, both flagged | PASS |
-| 6 | Zero actual total quantity | category NON_DECOMPOSABLE (ZERO_ACTUAL_QTY), Δ −1,000 disclosed; other category decomposed; run PASS_WITH_EXCEPTIONS | PASS |
+| 1 | Pure price | ÃŽâ€ 200 = V 0 + M 0 + P 200 | PASS |
+| 2 | Pure volume | ÃŽâ€ 400 = V 400 | PASS |
+| 3 | Pure mix | ÃŽâ€ 500 = M 500 | PASS |
+| 4 | Combined | ÃŽâ€ 670 = V 266.667 + M 233.333 + P 170; drug A Ã¢Ë†â€™10, drug B +680 | PASS |
+| 5 | Entrant and exit | ÃŽâ€ 500 = M 500; entrant p0 assigned 40, exit p1 assigned 30, both flagged | PASS |
+| 6 | Zero actual total quantity | category NON_DECOMPOSABLE (ZERO_ACTUAL_QTY), ÃŽâ€ Ã¢Ë†â€™1,000 disclosed; other category decomposed; run PASS_WITH_EXCEPTIONS | PASS |
 | 7 | Mixed dispensing units | NON_DECOMPOSABLE (UNIT_INCONSISTENT); run PASS_WITH_EXCEPTIONS | PASS |
 | 8 | Missing actual price | MISSING_PRICE, difference unknown, **run FAIL** | PASS |
-| 9 | Negative net variance | Δ −300 = V −133.333 + M −66.667 + P −100 | PASS |
-| 10 | Zero net variance with a zero-quantity actual row | categories +500 and −500, total 0; zero-quantity product's price assigned and flagged | PASS |
+| 9 | Negative net variance | ÃŽâ€ Ã¢Ë†â€™300 = V Ã¢Ë†â€™133.333 + M Ã¢Ë†â€™66.667 + P Ã¢Ë†â€™100 | PASS |
+| 10 | Zero net variance with a zero-quantity actual row | categories +500 and Ã¢Ë†â€™500, total 0; zero-quantity product's price assigned and flagged | PASS |
 | 11 | Duplicate keys | **run FAIL** | PASS |
 | 12 | Tied contributions | A ranked 1, B ranked 2 and flagged as a tie | PASS |
 
-**Independent closed form:** For every month Jan to Nov 2026 (11 months), a separate PROC SQL formula reproduces the routine's category volume, mix, price and difference. The formula is volume = Q1·P0 − S0, mix = Σq1·p0 − Q1·P0, price = S1 − Σq1·p0. The variance routine agrees with it too, with max gap ≤ 0.005: **11 / 11 PASS**.
+**Independent closed form:** For every month Jan to Nov 2026 (11 months), a separate PROC SQL formula reproduces the routine's category volume, mix, price and difference. The formula is volume = Q1Ã‚Â·P0 Ã¢Ë†â€™ S0, mix = ÃŽÂ£q1Ã‚Â·p0 Ã¢Ë†â€™ Q1Ã‚Â·P0, price = S1 Ã¢Ë†â€™ ÃŽÂ£q1Ã‚Â·p0. The variance routine agrees with it too, with max gap Ã¢â€°Â¤ 0.005: **11 / 11 PASS**.
 
-**Failure gating through the coordinator:** case 4 → gate PASS. Cases 8 and 11 → gate **FAIL**, and the coordinator prints only the failed checks, with no interpretation tables: **3 / 3 PASS**.
+**Failure gating through the coordinator:** case 4 Ã¢â€ â€™ gate PASS. Cases 8 and 11 Ã¢â€ â€™ gate **FAIL**, and the coordinator prints only the failed checks, with no interpretation tables: **3 / 3 PASS**.
 
 ## 4. Scene 1 MCP execution (Claude Code client)
 
-**Mechanism verified:** the MCP tool `execute_sas_code` receives a short SAS program. That program sets `kprx_src` to the GitHub raw URL of a **pinned commit**, `%include`s `kp_rx_setup.sas`, loads the coordinator with `%kprx_include`, and calls `%kprx_run_investigation(...)`. The SAS server fetched the code from GitHub over HTTPS (tested). Output comes back as the SAS log plus the listing.
+**Mechanism verified:** the MCP tool `execute_sas_code` receives a short SAS program. That program sets `kprx_src` to the folder holding the approved programs, `%include`s `kp_rx_setup.sas`, loads the coordinator with `%kprx_include`, and calls `%kprx_run_investigation(...)`. Output comes back as the SAS log plus the listing.
+
+**Change on Dec 17, at Jeff's request:** the live call files now load the programs from the **Viya project folder** (`@repos/kp-fin-rx-foreacsting/sas`) instead of a GitHub link, which is simpler to explain to the audience. The steps in the table below were tested earlier the same day with the programs loaded from a pinned GitHub commit; the programs themselves did not change. **The `@repos` path has not been tested yet.** It needs Jeff to pull the branch in SAS Studio first. Loading the same programs from a server folder was tested (section 4.1 and the Scene 2 folder test).
 
 Individual `.sas` files are **not** separate MCP tools. Only the server's generic tools exist.
 
@@ -114,6 +121,24 @@ Individual `.sas` files are **not** separate MCP tools. Only the server's generi
 
 **MCP tools seen in this session:** `execute_sas_code`, `submit_batch_job`, `get_job_status`, `get_job_log`, `cancel_job`, `list_jobs`, `reset_compute_session`, `query_data`, `list_compute_contexts`, `list_compute_libraries`, `list_compute_tables`, `get_compute_table_data`, `list_cas_servers`, `list_caslibs`, `list_castables`, `get_castable_info`, `get_castable_columns`, `get_castable_data`, `list_files`, `upload_file`, `download_file`, `find_folder`, `promote_table_to_memory`, `upload_data`, `upload_inline_data`, `score_data`, and others for reports, models, decisions and the catalog.
 
+### 4.1 Approved-version check
+
+When the coordinator is loaded, `%kprx_verify_approved` compares the five Scene 1 programs with `demo/approved/approved_versions.txt`. The comparison is a chained MD5 of the file text, ignoring carriage returns and leading or trailing blanks. If anything differs, the investigation refuses to run. `validate_version_check.sas` copies the programs to a temporary folder and tests:
+
+| Test | Expected | Observed | Result |
+|---|---|---|---|
+| Unchanged copy | CONFIRMED | CONFIRMED | PASS |
+| Coordinator loaded from that folder copy runs step=ALL | gate PASS | PASS | PASS |
+| Same code with Windows line endings and extra indentation | CONFIRMED | CONFIRMED | PASS |
+| One added statement in `analyze_spending_drivers.sas` | NOT_CONFIRMED | NOT_CONFIRMED | PASS |
+| â€¦and the investigation refuses to run (no output tables) | FAIL 0 | FAIL 0 | PASS |
+| Approved list missing | NOT_CONFIRMED | NOT_CONFIRMED | PASS |
+| Original location after the tests | CONFIRMED | CONFIRMED | PASS |
+
+Every output page of a confirmed run carries the title `Approved code version: KPRX Scene 1 v1.0 (tested 2026-12-17) (CONFIRMED)`.
+
+### 4.2 MCP tools
+
 What was used and works: `execute_sas_code` (including `fresh_session`), `query_data` (FedSQL against compute librefs), `list_castables` and `find_folder`.
 
 What does **not** work for this build: `upload_file` with a local `file_path`. The server is remote and cannot read files on Jeff's PC, so the pinned GitHub URL is used instead.
@@ -124,7 +149,7 @@ What does **not** work for this build: `upload_file` with a local `file_path`. T
 
 Claude Code cannot operate VS Code. Working Claude Code MCP connectivity does **not** prove GitHub Copilot connectivity.
 
-Prepared: `demo/prompts/scene1_github_copilot_prompts.md`, `.github/copilot-instructions.md`, and the approved call files. The steps Jeff must perform are in `KP_RX_DEMO_RUNBOOK.md` §2.
+Prepared: `demo/prompts/scene1_github_copilot_prompts.md`, `.github/copilot-instructions.md`, and the approved call files. The steps Jeff must perform are in `KP_RX_DEMO_RUNBOOK.md` Ã‚Â§2.
 
 ## 6. SAS Viya Copilot: NOT TESTED
 
@@ -136,15 +161,15 @@ What **is** tested is the **manually prepared reference enhancement** (`demo/sce
 |---|---|
 | Gates PASS for original, enhanced and rolled-back runs | PASS |
 | All original category columns, total, category PVM, drug PVM, report PVM and contributor ranks unchanged (PROC COMPARE SYSINFO 0) | PASS (6 tests) |
-| New percentage = 100 × category variance / total, checked by independent SQL | PASS (max gap 0) |
+| New percentage = 100 Ãƒâ€” category variance / total, checked by independent SQL | PASS (max gap 0) |
 | Shares add to 100 for a nonzero total | PASS |
-| Fixture +300 / −100 → 150% and −50% | PASS |
-| Fixture +500 / −500 → shares missing, flagged NOT_APPLICABLE_ZERO_TOTAL, run PASS | PASS |
+| Fixture +300 / Ã¢Ë†â€™100 Ã¢â€ â€™ 150% and Ã¢Ë†â€™50% | PASS |
+| Fixture +500 / Ã¢Ë†â€™500 Ã¢â€ â€™ shares missing, flagged NOT_APPLICABLE_ZERO_TOTAL, run PASS | PASS |
 | Rollback restores original output exactly and removes the column | PASS (2 tests) |
 
 **Loading from a server folder** (the way SAS Studio will load the Viya clone) was also tested. The pinned files were copied to a scratch folder `~/kp_rx_demo/src_test/sas`, and the Scene 2 test was run with `kprx_src` set to that path, including the patch: **14 / 14 PASS**. The scratch copy was deleted afterwards.
 
-Actual enhanced output for Nov 2026: GLP1 **361.78%** of the net variance, ONCO −208.22%, IMMU −82.61%, CARD 55.73%, INSUL −35.23%, RESP 11.54%, BEHV −2.99%. These add to 100. GLP1 exceeds 100% because other categories offset it.
+Actual enhanced output for Nov 2026: GLP1 **361.78%** of the net variance, ONCO Ã¢Ë†â€™208.22%, IMMU Ã¢Ë†â€™82.61%, CARD 55.73%, INSUL Ã¢Ë†â€™35.23%, RESP 11.54%, BEHV Ã¢Ë†â€™2.99%. These add to 100. GLP1 exceeds 100% because other categories offset it.
 
 ## 7. Scene 3: forecasting
 
@@ -154,7 +179,7 @@ Actual enhanced output for Nov 2026: GLP1 **361.78%** of the net variance, ONCO 
 - Origins: 36, 40, 44 and **48 (primary)**. Horizon 12. Primary holdout: Dec 2025 to Nov 2026.
 - Future predictor values at each origin: PROC ESM `MODEL=LINEAR` projections fitted only on months up to the origin. The same projections are used by every model that includes that predictor.
 - A: PROC ESM `MODEL=WINTERS`.
-- A2 to H: PROC HPFDIAGNOSE (ARIMAX family only, MAPE criterion) → PROC HPFENGINE. Inputs are `CONTROLLABLE`, taking their future values from the projections.
+- A2 to H: PROC HPFDIAGNOSE (ARIMAX family only, MAPE criterion) Ã¢â€ â€™ PROC HPFENGINE. Inputs are `CONTROLLABLE`, taking their future values from the projections.
 - Variants: **FORCED** (`REQUIRED=YES`) and **SELECT** (`REQUIRED=MAYBE`).
 
 **This is a SAS code reference run, not the Visual Forecasting project.** VF may identify different models.
@@ -164,23 +189,23 @@ Actual enhanced output for Nov 2026: GLP1 **361.78%** of the net variance, ONCO 
 | Config | Inputs | Primary origin MAPE | vs A2 | vs A | Average over 4 origins | Origins better than A2 |
 |---|---|---:|---:|---:|---:|---:|
 | A | ESM Winters, history only | 2.671 | +0.053 | 0 | **2.452** | 2 of 4 |
-| A2 | ARIMAX, no inputs | 2.618 | 0 | −0.053 | 2.982 | — |
-| B | members (forced) | 2.445 | −0.173 | −0.226 | 3.003 | 2 of 4 |
+| A2 | ARIMAX, no inputs | 2.618 | 0 | Ã¢Ë†â€™0.053 | 2.982 | Ã¢â‚¬â€ |
+| B | members (forced) | 2.445 | Ã¢Ë†â€™0.173 | Ã¢Ë†â€™0.226 | 3.003 | 2 of 4 |
 | C | LOB shares (forced) | 3.308 | +0.690 | +0.637 | 3.890 | 0 of 4 |
 | D | age shares (forced) | 3.078 | +0.460 | +0.407 | 4.360 | 0 of 4 |
-| E | female share (forced) | 2.527 | −0.091 | −0.144 | 2.777 | 3 of 4 |
-| F | members + LOB (forced) | **2.225** ⚠ | −0.393 | −0.446 | 3.397 | 2 of 4 |
+| E | female share (forced) | 2.527 | Ã¢Ë†â€™0.091 | Ã¢Ë†â€™0.144 | 2.777 | 3 of 4 |
+| F | members + LOB (forced) | **2.225** Ã¢Å¡Â  | Ã¢Ë†â€™0.393 | Ã¢Ë†â€™0.446 | 3.397 | 2 of 4 |
 | G | age + gender (forced) | 2.974 | +0.356 | +0.303 | 3.922 | 0 of 4 |
-| H | all 8 candidates (forced) | 2.942 | +0.324 | +0.270 | 5.448 ⚠ | 0 of 4 |
-| B-H | same, SELECT variant | 2.618 (no input kept at origin 48) | 0 | −0.053 | 2.98 to 4.45 | 0 of 4 |
+| H | all 8 candidates (forced) | 2.942 | +0.324 | +0.270 | 5.448 Ã¢Å¡Â  | 0 of 4 |
+| B-H | same, SELECT variant | 2.618 (no input kept at origin 48) | 0 | Ã¢Ë†â€™0.053 | 2.98 to 4.45 | 0 of 4 |
 
-⚠ The F forced run at origin 48 and the H forced run at origin 40 issued "estimates may not have converged" warnings. F's best primary-origin MAPE therefore comes from a model whose estimates may not have converged, and should not be presented as a clean win.
+Ã¢Å¡Â  The F forced run at origin 48 and the H forced run at origin 40 issued "estimates may not have converged" warnings. F's best primary-origin MAPE therefore comes from a model whose estimates may not have converged, and should not be presented as a clean win.
 
 **What the actual numbers show (synthetic data only):**
 1. **No input set improved accuracy consistently.** The ESM benchmark had the lowest average error across the four origins.
 2. On the single primary holdout, B, E and F beat A2. But **E (female share) has no effect at all in the generator.** Its apparent gain is chance or correlation, which shows why one holdout is weak evidence.
 3. **Automatic selection (SELECT) kept no inputs at the primary origin.** At earlier origins it kept `members` (B, F, H at origin 36), `share_age_65p` (D, G, H at origin 40) and `share_female` (E, G, H at origin 36). Being selected did not mean being more accurate.
-4. **Every model under-forecast the holdout** (bias −$0.2M to −$1.2M per month at origin 48, except F +$0.24M). The likely cause is the 2026 GLP-1 demand surge (`ACCEL`), a product-specific shock that none of the membership or demographic inputs carry.
+4. **Every model under-forecast the holdout** (bias Ã¢Ë†â€™$0.2M to Ã¢Ë†â€™$1.2M per month at origin 48, except F +$0.24M). The likely cause is the 2026 GLP-1 demand surge (`ACCEL`), a product-specific shock that none of the membership or demographic inputs carry.
 
 ### 7.3 Forecast tests
 
@@ -189,7 +214,7 @@ Actual enhanced output for Nov 2026: GLP1 **361.78%** of the net variance, ONCO 
 | Projections use only data up to each origin | PASS |
 | After each origin: spend missing, inputs = stored projections | PASS |
 | At or before each origin: inputs = canonical history | PASS |
-| 64 model × origin runs present (16 per origin) | PASS |
+| 64 model Ãƒâ€” origin runs present (16 per origin) | PASS |
 | Every run has exactly the 12 months after its origin | PASS |
 | Every ARIMAX run produced a forecast (OK or WARNING) | PASS (58 OK, 2 WARNING) |
 | Identification used exactly the months up to each origin | PASS |
@@ -212,7 +237,7 @@ No MCP tool creates or runs a Visual Forecasting project, and this build did not
 | 2 | Category sensitivities dropped, so utilization was missing | SAS notes, $0 spend | `f4a8b78` |
 | 3 | Commas inside regex patterns broke `%sysfunc` | SAS error | `902059e` |
 | 4 | Status variable became local before the routine declared it global | SAS error; the gate correctly blocked output | `8e0452c` |
-| 5 | A missing value in a check compared as "≤ tolerance" (SAS treats missing as smallest) and so passed | code review before fixture tests | `43c75f3` |
+| 5 | A missing value in a check compared as "Ã¢â€°Â¤ tolerance" (SAS treats missing as smallest) and so passed | code review before fixture tests | `43c75f3` |
 | 6 | Missing spend was labelled NEGATIVE_VALUE and its difference counted as 0 | **fixture case 8 failed** | `b6a2577` |
 | 7 | Tie-order test variable was 1 character long (a test bug, not an analysis bug) | fixture case 12 | `b6a2577` |
 | 8 | `%let` inside included files became local to `%kprx_include` | SAS error | `a547234` |
@@ -227,5 +252,6 @@ No MCP tool creates or runs a Visual Forecasting project, and this build did not
 3. Scene 3 predictor projections use one pre-specified method (Holt linear). A different method could change the B-H results. It was not tuned, and should not be tuned after seeing results.
 4. The ARIMAX reference uses HPF procedure defaults. Visual Forecasting may identify different models and may report retained inputs differently. VF results must be scored with `score_vf_export.sas`, not taken from VF's internal holdout, because that would use realized future predictors.
 5. Two ARIMAX runs had convergence warnings (F forced origin 48, H forced origin 40). They are disclosed in the results.
-6. The live call files pin commit `156ccd0`. If the programs change, the pin and the hashes in `demo/approved/APPROVED_SCENE1_MANIFEST.md` must change too.
+6. The live call files read the programs from the Viya clone. That exact path is **not yet tested**, because the branch must first be pulled there. If any approved program changes, recompute and update `demo/approved/approved_versions.txt`, or the investigation will (correctly) refuse to run.
 7. Demo tables live in Jeff's SAS home folder (`~/kp_rx_demo/data`), not in Git. Rebuild with `sas/run_full_build.sas` (about 1 minute).
+8. The version check is a guard against forgetting to pull and against accidental edits. It is not tamper-proof: someone could edit a program and the approved list together, but that edit would be visible in Git.

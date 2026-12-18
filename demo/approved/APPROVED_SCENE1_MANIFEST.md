@@ -2,29 +2,29 @@
 
 **Status:** Validated by Claude Code on December 17, 2026. **Jeff's approval is still pending.** Approval covers the finance assumptions, the comparator definition and the code.
 
-**Pinned code version:** Git commit `156ccd071551ef2cd22ce186ae6d3612829637c6`, branch `claude/kp-rx-build`, repo `jeffhunta-sas/kp-fin-rx-foreacsting`.
+## How Scene 1 runs
 
-The three live call files in this folder load the programs below from that exact commit, so the code that runs in Scene 1 cannot drift from what was tested. Scene 2 opens the same files in SAS Studio from the Viya Git clone after that commit is pulled there.
+The approved programs are **saved in the Viya project folder**, the Git clone at `/mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-foreacsting`. Each live call file in this folder tells SAS to load the investigation from there and run one step. Scene 2 opens the same files in SAS Studio, so both scenes use one saved program.
 
-## Programs and hashes
+Before it runs, the coordinator compares each program on disk with the approved list in [`approved_versions.txt`](approved_versions.txt):
+- **They match:** the output title says `Approved code version: KPRX Scene 1 v1.0 (tested 2026-12-17) (CONFIRMED)`.
+- **Any program differs, or the list is missing:** the investigation **refuses to run**. It prints which file differs and nothing else.
 
-The Git blob ID is what `git ls-tree` and GitHub show for each file. The SHA-256 is of the file as stored in Git (LF line endings).
+The comparison ignores line endings and indentation, so a Windows-edited copy still matches. Any other change, even one added statement, is rejected (tested; see `KP_RX_TEST_RESULTS.md` §4.1).
 
-| File | Git blob ID | SHA-256 |
-|---|---|---|
-| `sas/kp_rx_setup.sas` | `7ec177d53d0fd9f1fb182d1c61b87727d8f5a165` | `8b77b44d41cf122477f430af1330daeb97a3c933a3e16598d681564dd4cf6cfb` |
-| `sas/run_spending_investigation.sas` (coordinator) | `98ccf532ffb3a6fd4969367835d3423368cb3962` | `7f6e30c806d79d2171110a062abc6b455ea93597904235cbb6971daa78387c47` |
-| `sas/calculate_variances.sas` (Scene 2 edit target) | `21aecfe90efd60513a84292da2cfe909334559b1` | `118667d3d812abba0dead036d32e7796b16ce7c9324a0fcbafa7ab94efb4ffbe` |
-| `sas/analyze_spending_drivers.sas` (PVM) | `eb544dd0fe5b1e504e8e47eff1aa2f845fdc2426` | `30aebf67ae1303ede358891dd02f1492c7a901be4081cd80a142c6997e553f98` |
-| `sas/identify_drug_contributors.sas` | `a16a42a7be4a9e5aef73ed8fa4f93900854b8486` | `34d63a779e8a9408b1e343c57fd58e74be2827327af42cc8358ddabb65195479` |
-| `sas/generate_pharmacy_data.sas` (data) | `c5f7b99669393449c1135492f3289878e0077d60` | `72560cfd07c8b5df7515f3a214abf0b3356de164f93e271bc3d61b1e14743034` |
-| `demo/scene2/calculate_variances_with_pct.sas` (manual reference patch) | `429d9f34b1023f626c79930148fb09ba847fe2fe` | `2429de6171eab63e21e0cfe26d798432e6e4b92bcc1dc499d8846406feb22c9e` |
+The check covers the files on disk when the coordinator is loaded. Scene 2 deliberately loads a modified copy afterwards and tests it with its own regression harness.
 
-To check a copy, run this in the repo or in the Viya clone:
+## Approved programs
 
-```powershell
-git rev-parse 156ccd071551ef2cd22ce186ae6d3612829637c6:sas/run_spending_investigation.sas
-```
+| File | Content digest (MD5 chain, see list) | Lines |
+|---|---|---:|
+| `sas/kp_rx_setup.sas` | `640FCFA5CD808D629F4F241EAD817C37` | 174 |
+| `sas/run_spending_investigation.sas` (coordinator) | `5F35A21546C2FB19314866D774C17EA7` | 229 |
+| `sas/calculate_variances.sas` (Scene 2 edit target) | `4D027FADBBAA7EF84D5C7C198F96D8E2` | 137 |
+| `sas/analyze_spending_drivers.sas` (PVM) | `985F149E07B0C52D1179777993CFEF38` | 318 |
+| `sas/identify_drug_contributors.sas` | `A4928A649D7EEED24D6043094FBEFE71` | 143 |
+
+These were computed in SAS from Git commit `eb34ce907e1ff89a226e8dd68798a495db31a857`. The programs are unchanged since then. The full build at commit `98c8a6f` confirmed them.
 
 ## Approved parameters
 
@@ -37,21 +37,23 @@ git rev-parse 156ccd071551ef2cd22ce186ae6d3612829637c6:sas/run_spending_investig
 | `step` | `VARIANCE`, `PVM`, `ALL` | those three |
 | tolerance | 0.005 USD | — |
 
-## Live call files (tested through MCP with Claude Code on Dec 17)
+## Live call files
 
-| Step | File | Result |
+| Step | File | Status |
 |---|---|---|
-| 1 | `scene1_step1_variance.sas` | Gate PASS |
-| 2 | `scene1_step2_pvm.sas` | Gate PASS |
-| 3 | `scene1_step3_contributors.sas` | Gate PASS |
-| optional | `scene1_optional_category_summary.sas` | matches validated routine ($0.00 gaps) |
+| 1 | `scene1_step1_variance.sas` | 🔲 run from the Viya clone after Jeff pulls |
+| 2 | `scene1_step2_pvm.sas` | 🔲 same |
+| 3 | `scene1_step3_contributors.sas` | 🔲 same |
+| optional | `scene1_optional_category_summary.sas` | ✅ reads the data tables directly; tested Dec 17 |
 
-Known-good outputs for these runs are in `demo/results/` (`var_*.csv`, `pvm_*.csv`, `contrib_ndc.csv`, `inv_checks.csv`).
+The same programs, loaded from a server folder, passed in the version-check test and in the Scene 2 folder test. The exact `@repos` path cannot be tested until the new files are pulled there. Claude Code does not touch that folder.
+
+Known-good outputs are in `demo/results/` (`var_*.csv`, `pvm_*.csv`, `contrib_ndc.csv`, `inv_checks.csv`).
 
 ## Change rule
 
-Any edit to a program above means a new commit. A new commit requires all of the following:
-1. rerun `sas/run_full_build.sas` at that commit, and confirm the overall status is PASS
-2. update the commit in the three call files
-3. update this table
-4. get Jeff's approval again
+Changing any approved program requires all of the following:
+1. rerun `sas/run_full_build.sas` and confirm the overall status is PASS
+2. recompute the digests with `%kprx_verify_approved(mode=PRINT)` and update `approved_versions.txt` and this table
+3. get Jeff's approval again
+4. pull in SAS Studio
