@@ -24,7 +24,7 @@ The check covers the files on disk when the coordinator is loaded. Scene 2 delib
 | `sas/analyze_spending_drivers.sas` (PVM) | `985F149E07B0C52D1179777993CFEF38` | 318 |
 | `sas/identify_drug_contributors.sas` | `A4928A649D7EEED24D6043094FBEFE71` | 143 |
 
-These were computed in SAS from Git commit `eb34ce907e1ff89a226e8dd68798a495db31a857`. The full build at commit `98c8a6f` confirmed them. On 2026-12-18 the GitHub repo was renamed (typo fix: `kp-fin-rx-forecasting`). That changed one comment line in `run_spending_investigation.sas`, so its digest was recomputed with a local copy of the same MD5-chain calculation. That copy reproduced all five SAS digests exactly before the edit. No program logic changed. The new digest still needs confirming in SAS by running a Scene 1 call file.
+These were computed in SAS from Git commit `eb34ce907e1ff89a226e8dd68798a495db31a857`. The full build at commit `98c8a6f` confirmed them. On 2026-12-18 the GitHub repo was renamed (typo fix: `kp-fin-rx-forecasting`). That changed one comment line in `run_spending_investigation.sas`, so its digest was recomputed with a local copy of the same MD5-chain calculation. That copy reproduced all five SAS digests exactly before the edit. No program logic changed. On 2026-12-18 SAS confirmed the new digest: all three Scene 1 call files reported CONFIRMED when run from the Viya clone at commit `ca4a652`.
 
 ## Approved parameters
 
