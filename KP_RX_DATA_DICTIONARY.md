@@ -91,7 +91,7 @@ The budget uses only information available in Dec 2025, when it would have been 
 | RESP Respiratory - Inhalers | 1% | 3% |
 | BEHV Behavioral Health | 3% | 2% |
 
-These are **synthetic finance assumptions for Jeff to approve**. They are not KP planning rates.
+These are **synthetic finance assumptions, approved by Jeff on December 18, 2026** after a check against public drug-trend sources ([`demo/BUDGET_ASSUMPTION_CHECK.md`](demo/BUDGET_ASSUMPTION_CHECK.md)). They are illustrative, not KP planning rates.
 
 ## 5. Scene 3 tables
 

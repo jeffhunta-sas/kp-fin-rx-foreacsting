@@ -309,8 +309,8 @@ Build all eligible configurations, not only the live three-way comparison. If th
 
 | Decision / verification | Next action | Status |
 |---|---|---|
-| Is the Scene 1 drug-level budget correctly built and labeled? | **Budget-to-actual is the design default.** Claude Code documents and validates budget prices/quantities; Jeff approves finance assumptions and wording. A drug-level forecast is a conditional, separately approved alternative. | Design selected; build approval open |
-| Are unit definitions and entrant/exit PVM conventions acceptable? | Claude Code implements fixed-order method and **separate convention/exception report**; Jeff reviews finance meaning and observed-versus-assigned price labeling. | Open |
+| Is the Scene 1 drug-level budget correctly built and labeled? | **Budget-to-actual is the design default.** Claude Code documents and validates budget prices/quantities; Jeff approves finance assumptions and wording. A drug-level forecast is a conditional, separately approved alternative. | Design selected; budget rates approved by Jeff, Dec 18, 2026 (see `demo/BUDGET_ASSUMPTION_CHECK.md`) |
+| Are unit definitions and entrant/exit PVM conventions acceptable? | Claude Code implements fixed-order method and **separate convention/exception report**; Jeff reviews finance meaning and observed-versus-assigned price labeling. | Approved by Jeff, Dec 18, 2026 (see `demo/BUDGET_ASSUMPTION_CHECK.md`) |
 | Do data, variance, PVM and drug-level totals reconcile? | Run independent fixture-based validation and compare SAS outputs. | Open |
 | Which MCP commands expose parameterized SAS programs and outputs to GitHub Copilot? | Inspect installed schema and rehearse exact call chain; avoid imaginary tools. | Open |
 | Does GitHub Copilot allow reliable inspect/approve/execute and follow-up drill-down? | Test Agent Mode in VS Code; prepare Claude Code / saved-output fallback. | Open |

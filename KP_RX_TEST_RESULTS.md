@@ -248,7 +248,7 @@ No MCP tool creates or runs a Visual Forecasting project, and this build did not
 ## 9. Unresolved limitations
 
 1. GitHub Copilot, Viya Copilot and the Visual Forecasting UI are untested (sections 5-7).
-2. The finance assumptions (budget growth and price rates, entrant/exit conventions, observed-versus-assigned labels) need Jeff's approval.
+2. The finance assumptions (budget growth and price rates, entrant/exit conventions, observed-versus-assigned labels) were approved by Jeff on December 18, 2026. No pharmacy finance expert reviewed them; the basis was a check against public drug-trend sources (`demo/BUDGET_ASSUMPTION_CHECK.md`).
 3. Scene 3 predictor projections use one pre-specified method (Holt linear). A different method could change the B-H results. It was not tuned, and should not be tuned after seeing results.
 4. The ARIMAX reference uses HPF procedure defaults. Visual Forecasting may identify different models and may report retained inputs differently. VF results must be scored with `score_vf_export.sas`, not taken from VF's internal holdout, because that would use realized future predictors.
 5. Two ARIMAX runs had convergence warnings (F forced origin 48, H forced origin 40). They are disclosed in the results.

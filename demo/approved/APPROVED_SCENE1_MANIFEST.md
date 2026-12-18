@@ -1,6 +1,6 @@
 # Approved Scene 1 Investigation: Version Manifest
 
-**Status:** Validated by Claude Code on December 17, 2026. **Jeff's approval is still pending.** Approval covers the finance assumptions, the comparator definition and the code.
+**Status:** Validated by Claude Code on December 17, 2026. **Finance assumptions approved by Jeff Hunt on December 18, 2026**: the synthetic budget rates and comparator definition (`KP_RX_DATA_DICTIONARY.md` section 4), and the fixed-order price-volume-mix rules with their entrant/exit/zero-quantity conventions and ASSIGNED price labels. Basis: no pharmacy finance expert was available, so approval relied on a check against public drug-trend sources ([`demo/BUDGET_ASSUMPTION_CHECK.md`](../BUDGET_ASSUMPTION_CHECK.md)). The rates are illustrative, not KP rates.
 
 ## How Scene 1 runs
 
