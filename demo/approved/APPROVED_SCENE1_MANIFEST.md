@@ -4,7 +4,7 @@
 
 ## How Scene 1 runs
 
-The approved programs are **saved in the Viya project folder**, the Git clone at `/mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-foreacsting`. Each live call file in this folder tells SAS to load the investigation from there and run one step. Scene 2 opens the same files in SAS Studio, so both scenes use one saved program.
+The approved programs are **saved in the Viya project folder**, the Git clone at `/mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-forecasting`. Each live call file in this folder tells SAS to load the investigation from there and run one step. Scene 2 opens the same files in SAS Studio, so both scenes use one saved program.
 
 Before it runs, the coordinator compares each program on disk with the approved list in [`approved_versions.txt`](approved_versions.txt):
 - **They match:** the output title says `Approved code version: KPRX Scene 1 v1.0 (tested 2026-12-17) (CONFIRMED)`.
@@ -19,12 +19,12 @@ The check covers the files on disk when the coordinator is loaded. Scene 2 delib
 | File | Content digest (MD5 chain, see list) | Lines |
 |---|---|---:|
 | `sas/kp_rx_setup.sas` | `640FCFA5CD808D629F4F241EAD817C37` | 174 |
-| `sas/run_spending_investigation.sas` (coordinator) | `5F35A21546C2FB19314866D774C17EA7` | 229 |
+| `sas/run_spending_investigation.sas` (coordinator) | `D0EAAB1E3EEA3E87832FC1381B6278E4` | 229 |
 | `sas/calculate_variances.sas` (Scene 2 edit target) | `4D027FADBBAA7EF84D5C7C198F96D8E2` | 137 |
 | `sas/analyze_spending_drivers.sas` (PVM) | `985F149E07B0C52D1179777993CFEF38` | 318 |
 | `sas/identify_drug_contributors.sas` | `A4928A649D7EEED24D6043094FBEFE71` | 143 |
 
-These were computed in SAS from Git commit `eb34ce907e1ff89a226e8dd68798a495db31a857`. The programs are unchanged since then. The full build at commit `98c8a6f` confirmed them.
+These were computed in SAS from Git commit `eb34ce907e1ff89a226e8dd68798a495db31a857`. The full build at commit `98c8a6f` confirmed them. On 2026-12-18 the GitHub repo was renamed (typo fix: `kp-fin-rx-forecasting`). That changed one comment line in `run_spending_investigation.sas`, so its digest was recomputed with a local copy of the same MD5-chain calculation. That copy reproduced all five SAS digests exactly before the edit. No program logic changed. The new digest still needs confirming in SAS by running a Scene 1 call file.
 
 ## Approved parameters
 

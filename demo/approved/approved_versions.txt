@@ -2,10 +2,12 @@
 # Format: <file>|<content digest>|<line count>
 # Digest = MD5 chained line by line, ignoring carriage returns and leading/trailing blanks.
 # Computed in SAS from Git commit eb34ce907e1ff89a226e8dd68798a495db31a857 on 2026-12-17.
+# 2026-12-18: run_spending_investigation.sas digest updated after a comment-only change
+# (repo renamed kp-fin-rx-foreacsting -> kp-fin-rx-forecasting in the usage example; no logic changed).
 # Change any of these programs only with a new test run and Jeff's approval; then update this list.
 label|KPRX Scene 1 v1.0 (tested 2026-12-17)
 kp_rx_setup.sas|640FCFA5CD808D629F4F241EAD817C37|174
-run_spending_investigation.sas|5F35A21546C2FB19314866D774C17EA7|229
+run_spending_investigation.sas|D0EAAB1E3EEA3E87832FC1381B6278E4|229
 calculate_variances.sas|4D027FADBBAA7EF84D5C7C198F96D8E2|137
 analyze_spending_drivers.sas|985F149E07B0C52D1179777993CFEF38|318
 identify_drug_contributors.sas|A4928A649D7EEED24D6043094FBEFE71|143

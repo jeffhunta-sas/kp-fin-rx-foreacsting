@@ -13,7 +13,7 @@ Status key: âœ… tested by Claude Code on Dec 17 Â· ðŸ”² to be done or
 |---|---|---|
 | 1.1 | Review and approve the finance assumptions (`KP_RX_DATA_DICTIONARY.md` Â§4), the PVM conventions and the exception wording. | ðŸ”² |
 | 1.2 | Review the pull request for branch `claude/kp-rx-build` and merge it. | ðŸ”² |
-| 1.3 | In SAS Studio: pull the Viya clone `@repos/kp-fin-rx-foreacsting` so `sas/`, `demo/` and `visual-forecasting/` appear there. Check the coordinator's blob ID against `demo/approved/APPROVED_SCENE1_MANIFEST.md`. | ðŸ”² |
+| 1.3 | In SAS Studio: pull the Viya clone `@repos/kp-fin-rx-forecasting` so `sas/`, `demo/` and `visual-forecasting/` appear there. Check the coordinator's blob ID against `demo/approved/APPROVED_SCENE1_MANIFEST.md`. | ðŸ”² |
 | 1.4 | Data already exists in `~/kp_rx_demo/data`. To rebuild everything (about 1 minute), run `sas/run_full_build.sas` and confirm the result is **overall PASS**. | âœ… (last run Dec 17, PASS) |
 | 1.5 | Configure the SAS MCP Server in VS Code for GitHub Copilot Agent Mode, using the same server your Claude Code connection uses. Keep the URL and any token in your VS Code user settings, **not in this repo**. | ðŸ”² |
 | 1.6 | Check VS Code's tool-approval behaviour: Copilot must show the `execute_sas_code` input and wait. Leave auto-approve off. | ðŸ”² |

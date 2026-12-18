@@ -11,7 +11,7 @@
                  reference_esm_baseline.sas, scene3_arimax_reference.sas,
                  validate_forecast_results.sas
   Usage   : %let kprx_src = https://raw.githubusercontent.com/jeffhunta-sas/
-                            kp-fin-rx-foreacsting/<commit>/sas;   (one line)
+                            kp-fin-rx-forecasting/<commit>/sas;   (one line)
             filename kps url "&kprx_src/kp_rx_setup.sas";
             %include kps;
             %kprx_include(run_full_build.sas)

@@ -108,7 +108,7 @@ Top GLP-1 contributors by NDC: Agent A pen +$2,325,678.09; Agent B pen +$781,441
 
 **Mechanism verified:** the MCP tool `execute_sas_code` receives a short SAS program. That program sets `kprx_src` to the folder holding the approved programs, `%include`s `kp_rx_setup.sas`, loads the coordinator with `%kprx_include`, and calls `%kprx_run_investigation(...)`. Output comes back as the SAS log plus the listing.
 
-**Change on Dec 17, at Jeff's request:** the live call files now load the programs from the **Viya project folder** (`@repos/kp-fin-rx-foreacsting/sas`) instead of a GitHub link, which is simpler to explain to the audience. The steps in the table below were tested earlier the same day with the programs loaded from a pinned GitHub commit; the programs themselves did not change. **The `@repos` path has not been tested yet.** It needs Jeff to pull the branch in SAS Studio first. Loading the same programs from a server folder was tested (section 4.1 and the Scene 2 folder test).
+**Change on Dec 17, at Jeff's request:** the live call files now load the programs from the **Viya project folder** (`@repos/kp-fin-rx-forecasting/sas`) instead of a GitHub link, which is simpler to explain to the audience. The steps in the table below were tested earlier the same day with the programs loaded from a pinned GitHub commit; the programs themselves did not change. **The `@repos` path has not been tested yet.** It needs Jeff to pull the branch in SAS Studio first. Loading the same programs from a server folder was tested (section 4.1 and the Scene 2 folder test).
 
 Individual `.sas` files are **not** separate MCP tools. Only the server's generic tools exist.
 

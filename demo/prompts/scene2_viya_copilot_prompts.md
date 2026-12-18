@@ -2,7 +2,7 @@
 
 **Status:** **Not tested.** Claude Code cannot open the Viya Copilot panel. Before the demo, Jeff must confirm which of these actions the installed release supports: explain code, suggest an edit, insert or replace code.
 
-**Program to open:** `sas/calculate_variances.sas`, the step-1 routine that the approved Scene 1 coordinator calls, with `sas/run_spending_investigation.sas` as context. Open it from the Viya Git clone (`@repos/kp-fin-rx-foreacsting/sas/`) after Jeff pulls the approved commit. That copy is identical to the code Scene 1 ran: compare its Git blob ID with `demo/approved/APPROVED_SCENE1_MANIFEST.md`.
+**Program to open:** `sas/calculate_variances.sas`, the step-1 routine that the approved Scene 1 coordinator calls, with `sas/run_spending_investigation.sas` as context. Open it from the Viya Git clone (`@repos/kp-fin-rx-forecasting/sas/`) after Jeff pulls the approved commit. That copy is identical to the code Scene 1 ran: compare its Git blob ID with `demo/approved/APPROVED_SCENE1_MANIFEST.md`.
 
 ---
 
@@ -43,8 +43,8 @@ Keep it signed, so shares can be negative or above 100 when categories offset. D
 Save the edited file to a **new name**, for example `calculate_variances_copilot.sas`, so the approved original stays intact. Then run in SAS Studio:
 
 ```sas
-%let kprx_src = /mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-foreacsting/sas;
-%let kprx_s2_patch = /mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-foreacsting/sas/calculate_variances_copilot.sas;
+%let kprx_src = /mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-forecasting/sas;
+%let kprx_s2_patch = /mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-forecasting/sas/calculate_variances_copilot.sas;
 %include "&kprx_src/kp_rx_setup.sas";
 %kprx_include(validate_scene2_enhancement.sas)
 ```

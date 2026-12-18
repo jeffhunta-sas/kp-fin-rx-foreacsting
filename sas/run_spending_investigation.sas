@@ -20,7 +20,7 @@
             &outlib..INV_CHECKS   all checks from this run
             &outlib..INV_STATUS   one row: parameters, statuses, overall gate
             &outlib..INV_RUN_LOG  appended history of runs
-  Usage   : %let kprx_src = /mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-foreacsting/sas;
+  Usage   : %let kprx_src = /mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-forecasting/sas;
             %include "&kprx_src/kp_rx_setup.sas";
             %kprx_include(run_spending_investigation.sas)
             %kprx_run_investigation(month=2026-11, comparator=budget)

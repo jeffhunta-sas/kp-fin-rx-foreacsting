@@ -73,9 +73,9 @@ Record which option you used. If a configuration cannot be built, mark it "not t
 For each pipeline, export or save its forecast output (month and predicted value) to a CAS or compute table. Then:
 
 ```sas
-%let kprx_src = /mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-foreacsting/sas;
+%let kprx_src = /mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-forecasting/sas;
 %include "&kprx_src/kp_rx_setup.sas";
-%include "/mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-foreacsting/visual-forecasting/score_vf_export.sas";
+%include "/mnt/viya-share/data/us_state_and_local/@repos/kp-fin-rx-forecasting/visual-forecasting/score_vf_export.sas";
 libname casuser cas caslib=casuser;
 %kprx_score_vf(table=casuser.<vf_output_table>, config=B, variant=VF, time_var=month, pred_var=PREDICT)
 ```
