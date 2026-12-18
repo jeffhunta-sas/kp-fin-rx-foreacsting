@@ -21,15 +21,17 @@
             with "00" and NDCs with labeler "00000", which are not
             assigned to real products. Drug labels start with "Syn".
             Dollar amounts are synthetic and are not KP results.
-            1.1.0: two GLP-1 GPI-14s are split into two NDC packages
+            1.1.x: two GLP-1 GPI-14s are split into two NDC packages
             (section 6). The split uses no random draws, so every total
             and every other product's rows are the same as in 1.0.0.
+            The Scene 3 target is summed from the pre-split rows, so it
+            is bit-for-bit the 1.0.0 target (section 8).
 ============================================================================*/
 
 %global kprx_gen_outlib kprx_seed kprx_version kprx_hist_start kprx_n_months
         kprx_budget_year;
 %if %length(&kprx_gen_outlib) = 0 %then %do; %let kprx_gen_outlib = kprx; %end;
-%let kprx_version     = KPRX-SYN-1.1.0;
+%let kprx_version     = KPRX-SYN-1.1.1;
 %let kprx_seed        = 20261217;
 %let kprx_hist_start  = 01DEC2021;   /* first history month                */
 %let kprx_n_months    = 60;          /* Dec 2021 - Nov 2026                */
@@ -438,15 +440,39 @@ data &kprx_gen_outlib..rx_drug_month;
 run;
 
 /*----------------------------------------------------------------------------
-  8. Scene 3 monthly history: target summed from the canonical actual rows
+  8. Scene 3 monthly history: target summed from the actual drug rows
+     The target is summed from the rows BEFORE the package split (section 6),
+     in the same row order as 1.0.0, so it is bit-for-bit the 1.0.0 target.
+     Summing the split rows gives the same total to the cent, but a
+     different floating-point sum (about 1e-9), and that was enough to
+     change Scene 3's automatic input selection at origin 48 (tested
+     2026-12-18). validate_demo_data.sas still checks, every month, that
+     this target equals the sum of the RX_DRUG_MONTH actual rows (0.005).
+     n_drug_rows counts the RX_DRUG_MONTH rows (after the split).
 ----------------------------------------------------------------------------*/
+data work._kprx_presplit;
+  set work._kprx_actual work._kprx_budget;
+run;
+
+proc sort data=work._kprx_presplit;
+  by scenario month category_code ndc;
+run;
+
 proc sql;
-  create table work._kprx_hist as
-  select month, sum(spend) as actual_spend, count(*) as n_drug_rows,
-         sum(quantity) as actual_quantity
-  from &kprx_gen_outlib..rx_drug_month
+  create table work._kprx_hist_sum as
+  select month, sum(spend) as actual_spend, sum(quantity) as actual_quantity
+  from work._kprx_presplit
   where scenario = 'actual'
   group by month;
+
+  create table work._kprx_hist as
+  select s.month, s.actual_spend, n.n_drug_rows, s.actual_quantity
+  from work._kprx_hist_sum as s
+       inner join (select month, count(*) as n_drug_rows
+                   from &kprx_gen_outlib..rx_drug_month
+                   where scenario = 'actual' group by month) as n
+       on s.month = n.month
+  order by s.month;
 quit;
 
 data &kprx_gen_outlib..rx_monthly_history;
