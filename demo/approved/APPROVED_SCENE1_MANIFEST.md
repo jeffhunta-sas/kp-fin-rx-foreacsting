@@ -53,7 +53,7 @@ Known-good outputs are in `demo/results/` (`var_*.csv`, `pvm_*.csv`, `contrib_nd
 ## Change rule
 
 Changing any approved program requires all of the following:
-1. rerun `sas/run_full_build.sas` and confirm the overall status is PASS
+1. rerun the full build (submit `sas/run_full_build_job.sas`) and confirm the overall status is PASS
 2. recompute the digests with `%kprx_verify_approved(mode=PRINT)` and update `approved_versions.txt` and this table
 3. get Jeff's approval again
 4. pull in SAS Studio

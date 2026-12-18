@@ -2,7 +2,7 @@
 
 **Generator:** `sas/generate_pharmacy_data.sas`, version `KPRX-SYN-1.1.1`, seed `20261217`
 **Status:** 1.0.0 built and validated on December 17, 2026. 1.1.1 (two GLP-1 NDC packages added) built and validated on December 18, 2026 (see `KP_RX_TEST_RESULTS.md`, section 10)
-**Storage:** SAS library `KPRX` = `<SAS home>/kp_rx_demo/data` on the Viya compute server (not in Git). Rebuild any time with `sas/run_full_build.sas`.
+**Storage:** SAS library `KPRX` = `<SAS home>/kp_rx_demo/data` on the Viya compute server (not in Git). Rebuild any time by submitting `sas/run_full_build_job.sas`, which runs the setup and then `sas/run_full_build.sas`.
 
 **All data is synthetic.** No KP data, PHI or real product data is used. Product codes are invented: every GPI code starts with `00` and every NDC uses labeler `00000`, which are not assigned to real products. Every drug label starts with `Syn`. Dollar amounts are not KP figures.
 

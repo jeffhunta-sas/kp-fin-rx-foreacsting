@@ -16,6 +16,9 @@
             %include kps;
             %kprx_include(run_full_build.sas)
             Or set kprx_src to the sas folder of a Git clone on the server.
+            From the Viya clone, submit run_full_build_job.sas, which does
+            the setup and this include in one file. Submitting this file
+            alone fails: %kprx_include and libref KPRX would not exist.
   Outputs : All KPRX tables; KPRX.BUILD_STATUS summarises each stage.
 ============================================================================*/
 
